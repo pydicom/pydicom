@@ -1040,6 +1040,19 @@ class TestExpandSegmentedLUT:
         out = _expand_segmented_lut(data, "H")
         assert [0, 112, 128, 144, 160, 176, 192, 192, 192, 192, 192, 192] == out
 
+    def test_indirect_linear_from_zero(self):
+        """Test an indirect segment starting with a linear segment from 0."""
+        # Discrete [0], linear to 4000, discrete [0] then an indirect segment
+        #   that copies the linear segment while the previous LUT value is 0
+        data = (0, 1, 0, 1, 4, 4000, 0, 1, 0, 2, 1, 3, 0)
+        out = _expand_segmented_lut(data, "<H")
+        assert [0, 1000, 2000, 3000, 4000] * 2 == out
+
+        # 8-bit
+        data = (0, 1, 0, 1, 4, 200, 0, 1, 0, 2, 1, 3, 0, 0, 0)
+        out = _expand_segmented_lut(data, "<B")
+        assert [0, 50, 100, 150, 200] * 2 == out
+
     def test_palettes_spring(self):
         """Test expanding the SPRING palette."""
         ds = dcmread(get_palette_files("spring.dcm")[0])
