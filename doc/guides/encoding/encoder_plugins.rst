@@ -46,6 +46,10 @@ An encoding plugin must implement three objects within the same module:
     * 4 bytes per sample for 16 < *Bits Stored* <= 32
     * 8 bytes per sample for 32 < *Bits Stored* <= 64
 
+    The exceptions are *RLE Lossless* and *Deflated Image Frame Compression*,
+    which encode each sample as it's stored in its *Bits Allocated* container.
+    For those the sizes above apply to *Bits Allocated* instead of *Bits Stored*.
+
   * `runner` is an :class:`~pydicom.pixels.encoders.base.EncodeRunner` instance
     that manages the encoding process and has access to the encoding options,
     either directly through the class properties or indirectly with the
