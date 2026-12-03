@@ -43,7 +43,6 @@ pixeldata = [
     "pyjpegls",
     "pylibjpeg[openjpeg]",
     "pylibjpeg[rle]",
-    "pylibjpeg-libjpeg",
     "python-gdcm"
 ]
 
