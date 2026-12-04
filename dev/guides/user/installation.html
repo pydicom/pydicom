@@ -619,6 +619,12 @@ conda</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
 </div>
 </div>
 </div>
+<p>The <code class="docutils literal notranslate"><span class="pre">pixeldata</span></code> extra doesn’t include <code class="docutils literal notranslate"><span class="pre">pylibjpeg-libjpeg</span></code>, which is licensed
+under the GPL v3. If that license is acceptable for your project, you can add the
+plugin with the <code class="docutils literal notranslate"><span class="pre">gpl-license</span></code> extra:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span><span class="s2">"pydicom[pixeldata,gpl-license]"</span>
+</pre></div>
+</div>
 <p>Alternatively, you can install only the libraries you need. NumPy is always required,
 and can handle converting uncompressed pixel data to an <code class="docutils literal notranslate"><span class="pre">ndarray</span></code> without any other
 packages:</p>
