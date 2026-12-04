@@ -10,7 +10,7 @@ from sys import byteorder
 import pytest
 
 from pydicom import config, dcmread
-from pydicom.dataset import Dataset
+from pydicom.dataset import Dataset, FileMetaDataset
 from pydicom.encaps import get_frame, generate_frames, encapsulate
 from pydicom.pixels import get_decoder
 from pydicom.pixels.common import PhotometricInterpretation as PI
@@ -23,7 +23,7 @@ from pydicom.pixels.decoders.base import (
     _process_color_space,
 )
 from pydicom.pixels.processing import convert_color_space
-from pydicom.pixels.utils import get_packed_frame, pack_bits
+from pydicom.pixels.utils import get_packed_frame, pack_bits, set_pixel_data
 
 from pydicom.uid import (
     ExplicitVRLittleEndian,
@@ -1268,6 +1268,34 @@ class TestDecoder_Array:
 
         assert arr.shape == (9, 64, 64)
         assert meta["number_of_frames"] == 9
+
+    @pytest.mark.skipif(not HAVE_NP, reason="Numpy is unavailable")
+    @pytest.mark.parametrize(
+        "shape, pi",
+        [
+            ((1, 7), "MONOCHROME2"),
+            ((7, 1), "MONOCHROME2"),
+            ((1, 1), "MONOCHROME2"),
+            ((3, 1, 5), "MONOCHROME2"),
+            ((3, 5, 1), "MONOCHROME2"),
+            ((1, 7, 3), "RGB"),
+            ((7, 1, 3), "RGB"),
+            ((2, 1, 5, 3), "RGB"),
+            ((2, 5, 1, 3), "RGB"),
+        ],
+    )
+    def test_encapsulated_singleton_dimensions(self, shape, pi):
+        """Test rows or columns of 1 are kept when decoding encapsulated data."""
+        ds = Dataset()
+        ds.file_meta = FileMetaDataset()
+        ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        arr = np.arange(np.prod(shape), dtype="u1").reshape(shape)
+        set_pixel_data(ds, arr, pi, 8)
+        ds.compress(RLELossless)
+
+        out = ds.pixel_array
+        assert out.shape == shape
+        assert np.array_equal(out, arr)
 
     def test_native_from_buffer(self):
         """Test decoding a dataset which uses buffered Pixel Data."""
