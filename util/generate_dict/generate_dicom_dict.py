@@ -313,18 +313,20 @@ if __name__ == "__main__":
             if not attr["VM"]:
                 attr["VM"] = "1"
 
-        # some new tags don't have the retired entry (2019)
-        if "Retired" not in attr:
+        if (
+            # some new tags don't have the retired entry (2019)
+            "Retired" not in attr
+            # e.g. (0008,0102), (0014,0025), (0040,A170)
+            or attr["Retired"] in ["DICOS", "DICONDE", "See Note"]
+        ):
             attr["Retired"] = ""
-        # e.g. (0014,0023) and (0018,9445)
-        elif attr["Retired"] in ["RET", "RET - See Note"]:
+        elif (
+            # e.g. (0014,0023) and (0018,9445)
+            attr["Retired"] in ["RET", "RET - See Note"]
+            # since 2019 the year is added, e.g. RET(2007)
+            or attr["Retired"].startswith("RET (")
+        ):
             attr["Retired"] = "Retired"
-        # since 2019 the year is added, e.g. RET(2007)
-        elif attr["Retired"].startswith("RET ("):
-            attr["Retired"] = "Retired"
-        # e.g. (0008,0102), (0014,0025), (0040,A170)
-        elif attr["Retired"] in ["DICOS", "DICONDE", "See Note"]:
-            attr["Retired"] = ""
 
         # e.g. (0028,1200)
         attr["VM"] = attr["VM"].split(" or ")[0]
