@@ -1,3 +1,4 @@
+#!/usr/bin/env python
 """Update the _private_dict.py file using data from the GDCM private dict."""
 
 import xml.etree.ElementTree as ET
