@@ -69,10 +69,10 @@ def update_api_reference(path: Path) -> None:
         for line in retained_lines:
             f.write(line)
 
-        attr = UID_dictionary.values()
-        attr = [v for v in attr if is_storage_class(v)]
-        for attr in sorted(attr, key=lambda x: x[4]):
-            f.write(f"   {attr[4]}\n")
+        attributes = UID_dictionary.values()
+        attributes = [v for v in attributes if is_storage_class(v)]
+        for v in sorted(attributes, key=lambda x: x[4]):
+            f.write(f"   {v[4]}\n")
 
 
 if __name__ == "__main__":
