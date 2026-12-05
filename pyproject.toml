@@ -92,7 +92,7 @@ dev = [
 
 
 [tool.ruff]
-include = ["src/*.py", "tests/*.py", "doc/*.py"]
+include = ["src/*.py", "tests/*.py", "doc/*.py", "util/*.py"]
 
 [tool.ruff.lint]
 extend-select = [
@@ -129,6 +129,7 @@ max-statements = 108
 "src/pydicom/uid.py" = ["E501"]
 "src/pydicom/sr/*_dict.py" = ["E501", "F601"]
 "tests/*.py" = ["F401"]
+"util/*.py" = ["BLE001", "E501"]
 
 [tool.ruff.format]
 exclude = ["src/pydicom/_*_dict.py", "src/pydicom/sr/_*_dict.py"]
