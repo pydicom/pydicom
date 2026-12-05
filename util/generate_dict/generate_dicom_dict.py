@@ -112,8 +112,8 @@ def parse_header(header_row):
     for x in header_row.iter(f"{BR}th"):
         # If there is an emphasis tag under the para tag then its
         #   text is the column header
-        if x.find(f"{BR}para").find(f"{BR}emphasis") is not None:  # noqa
-            col_label = x.find(f"{BR}para").find(f"{BR}emphasis").text  # noqa
+        if x.find(f"{BR}para").find(f"{BR}emphasis") is not None:
+            col_label = x.find(f"{BR}para").find(f"{BR}emphasis").text
             field_names.append(col_label)
 
         # If there isn't an emphasis tag under the para tag then it
