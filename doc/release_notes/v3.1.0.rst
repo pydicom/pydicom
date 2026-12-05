@@ -18,6 +18,8 @@ Changes
 Fixes
 -----
 
+* Fixed decoding encapsulated pixel data with a *Rows* or *Columns* of 1 returning an
+  array with the wrong shape or raising :class:`ValueError`.
 * Restore buffered element positions when an operation using
   :func:`~pydicom.fileutil.reset_buffer_position` raises an exception.
 * Fixed JSON serialization of buffered binary element values, including use of
