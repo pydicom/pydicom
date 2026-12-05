@@ -723,15 +723,13 @@ def write_snomed_mapping(snomed_codes: list[tuple[str, str, str]]) -> None:
 
         # Write the SCT -> SRT mapping
         f.write("\nmapping['SCT'] = {\n")
-        for sct, srt, _ in snomed_codes:
-            f.write(f"    '{sct}': '{srt}',\n")
+        f.writelines(f"    '{sct}': '{srt}',\n" for sct, srt, _ in snomed_codes)
 
         f.write("}\n")
 
         # Write the SRT -> SCT mapping
         f.write("\nmapping['SRT'] = {\n")
-        for sct, srt, _ in snomed_codes:
-            f.write(f"     '{srt}': '{sct}',\n")
+        f.writelines(f"     '{srt}': '{sct}',\n" for sct, srt, _ in snomed_codes)
 
         f.write("}")
 

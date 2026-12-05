@@ -70,8 +70,7 @@ def update_api_reference(path: Path) -> None:
 
         attributes = UID_dictionary.values()
         attributes = [v for v in attributes if is_storage_class(v)]
-        for v in sorted(attributes, key=lambda x: x[4]):
-            f.write(f"   {v[4]}\n")
+        f.writelines(f"   {v[4]}\n" for v in sorted(attributes, key=lambda x: x[4]))
 
 
 if __name__ == "__main__":
