@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# Encoding required to deal with 'micro' character
 
 """
 Create the _dicom_dict.py DICOM dictionary file from the Standard.
