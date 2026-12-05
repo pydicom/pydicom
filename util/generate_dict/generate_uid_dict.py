@@ -16,12 +16,11 @@ Based on Rickard Holmberg's docbook_to_uiddict2013.py.
 
 import argparse
 import os
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib import request
-import xml.etree.ElementTree as ET
 
 from pydicom import _version
-
 
 _PKG_DIRECTORY = Path(__file__).parent.parent.parent / "src" / "pydicom"
 PYDICOM_DICT_FILENAME = _PKG_DIRECTORY / "_uid_dict.py"

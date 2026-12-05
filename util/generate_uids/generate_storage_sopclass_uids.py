@@ -3,11 +3,10 @@
 Create UIDs for the Storage SOP Classes taken from the generated ``_uids.py``.
 """
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 from pydicom._uid_dict import UID_dictionary
-
 
 STORAGE_REGEX = re.compile(
     ".*(Storage|Storage SOP Class|Storage - For Presentation|Storage - For Processing)$"

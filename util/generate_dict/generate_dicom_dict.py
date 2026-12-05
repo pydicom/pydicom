@@ -46,13 +46,12 @@ Based on Rickard Holmberg's docbook_to_dict2013.py.
 import argparse
 import itertools
 import os
-from pathlib import Path
-import xml.etree.ElementTree as ET
 import urllib.request as urllib2
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from pydicom import _version
 from pydicom.values import converters
-
 
 _PKG_DIRECTORY = Path(__file__).parent.parent.parent / "src" / "pydicom"
 PYDICOM_DICT_FILENAME = _PKG_DIRECTORY / "_dicom_dict.py"

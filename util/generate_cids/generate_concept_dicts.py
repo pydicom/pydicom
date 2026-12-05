@@ -7,19 +7,18 @@ resources.
 """
 
 import argparse
-from io import BytesIO
-import json
-from keyword import iskeyword
 import ftplib
+import json
 import logging
 import os
-from pathlib import Path
 import re
-from pprint import pprint
 import urllib.request as urllib_request
-from xml.etree import ElementTree as ET
 import zipfile
-
+from io import BytesIO
+from keyword import iskeyword
+from pathlib import Path
+from pprint import pprint
+from xml.etree import ElementTree as ET
 
 LOGGER = logging.getLogger(__name__)
 
