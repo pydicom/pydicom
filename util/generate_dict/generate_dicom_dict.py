@@ -321,7 +321,7 @@ if __name__ == "__main__":
         elif (
             # e.g. (0014,0023) and (0018,9445)
             attr["Retired"] in ["RET", "RET - See Note"]
-            # since 2019 the year is added, e.g. RET(2007)
+            # since 2019 the year is added, e.g. RET (2007)
             or attr["Retired"].startswith("RET (")
         ):
             attr["Retired"] = "Retired"
