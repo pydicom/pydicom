@@ -88,7 +88,7 @@ dataset in-place:
     ds.save_as("ct_rle_lossless.dcm")
 
 A specific encoding plugin can be used by passing the plugin name via the
-`encoding_plugin` argument:
+``encoding_plugin`` argument:
 
 .. code-block:: python
 

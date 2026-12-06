@@ -175,7 +175,7 @@ minimum required::
 If you need the elements from the dataset's :dcm:`Image Pixel<part03/sect_C.7.6.3.html>`
 module in order to perform any required image processing operations (such as
 :func:`rescale<pydicom.pixels.apply_rescale>` and :func:`windowing<pydicom.pixels.apply_windowing>`),
-you can pass an empty ``Dataset`` via the `ds_out` parameter, which will be populated by the
+you can pass an empty ``Dataset`` via the ``ds_out`` parameter, which will be populated by the
 group ``0x0028`` elements::
 
     >>> from pydicom.dataset import Dataset
@@ -308,7 +308,7 @@ can be read and decoded using :meth:`FileInstance.load` to return them as a
     >>> ds.PatientName
     'Doe^Archibald'
 
-:meth:`~FileSet.find` also supports the use of the `load` parameter::
+:meth:`~FileSet.find` also supports the use of the ``load`` parameter::
 
     >>> len(fs.find(PhotometricInterpretation='MONOCHROME1'))
     0
