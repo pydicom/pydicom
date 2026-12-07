@@ -127,6 +127,10 @@ plt.imshow(arr, cmap="gray")
 plt.show()
 ```
 
+## Related biomedical tools
+
+- [NCBI ClinVar Genetics MCP](https://mcpstamp.com/free-servers/ncbi-clinvar-genetics-mcp/) - Free zero-key MCP server for looking up human genetic variants and clinical significance in NCBI ClinVar.
+
 ## Contributing
 
 We are all volunteers working on *pydicom* in our free time. As our
