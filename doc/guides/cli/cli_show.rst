@@ -2,7 +2,7 @@
 ``pydicom show`` command
 ========================
 
-The `pydicom show` command displays representation of DICOM files or parts of them
+The ``pydicom show`` command displays representation of DICOM files or parts of them
 from a command-line terminal.
 
 Some examples were already given in the :ref:`cli_intro`, but here we will

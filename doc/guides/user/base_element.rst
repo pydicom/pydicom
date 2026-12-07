@@ -186,7 +186,7 @@ operator::
   >>> del ds.SoftwareVersions  # or del ds[0x0018, 0x1020]
 
 To work with (7FE0,0010) *Pixel Data*, the raw :class:`bytes` are available
-through the `PixelData` keyword::
+through the ``PixelData`` keyword::
 
   >>> # example CT dataset with actual pixel data
   >>> ds = examples.ct
