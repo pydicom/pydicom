@@ -606,7 +606,7 @@ Syntax UID</em>:</p>
 be disabled by passing <code class="docutils literal notranslate"><span class="pre">generate_instance_uid=False</span></code>.</p></li>
 </ul>
 <p>When using an <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a> the <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.shape.html#numpy.ndarray.shape" title="(in NumPy v2.5)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shape</span></code></a>,
-<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code></a> and contents of <cite>arr</cite> must match the corresponding
+<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dtype</span></code></a> and contents of <code class="docutils literal notranslate"><span class="pre">arr</span></code> must match the corresponding
 <a class="extlink-dcm reference external" href="http://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html">Image Pixel</a> module elements in the dataset,
 such as <em>Rows</em>, <em>Columns</em>, <em>Samples per Pixel</em>, etc. If they don’t match you’ll get an exception:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pydicom</span><span class="w"> </span><span class="kn">import</span> <span class="n">examples</span>
@@ -630,7 +630,7 @@ such as <em>Rows</em>, <em>Columns</em>, <em>Samples per Pixel</em>, etc. If the
 </div>
 <p>When there are multiple plugins available for compressing the given transfer syntax
 a <a class="reference internal" href="../../guides/plugin_table.html#guide-encoding-plugins"><span class="std std-ref">specific encoding plugin</span></a> can be used by passing
-the plugin name via the <cite>encoding_plugin</cite> argument:</p>
+the plugin name via the <code class="docutils literal notranslate"><span class="pre">encoding_plugin</span></code> argument:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">RLELossless</span><span class="p">,</span> <span class="n">encoding_plugin</span><span class="o">=</span><span class="s1">'pylibjpeg'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -671,9 +671,9 @@ lossy encoding methods. Any examples of lossy encoding are for
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">JPEGLSNearLossless</span><span class="p">,</span> <span class="n">jls_error</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <cite>jls_error</cite> parameter is used to control the loss in image quality, and is
+<p>The <code class="docutils literal notranslate"><span class="pre">jls_error</span></code> parameter is used to control the loss in image quality, and is
 directly related to the JPEG-LS NEAR parameter, which is the absolute allowed error
-in (unsigned) pixel data values. A <cite>jls_error</cite> of <code class="docutils literal notranslate"><span class="pre">3</span></code> therefore means that all
+in (unsigned) pixel data values. A <code class="docutils literal notranslate"><span class="pre">jls_error</span></code> of <code class="docutils literal notranslate"><span class="pre">3</span></code> therefore means that all
 pixels will be within 3 intensity units of the original.</p>
 <p>In our second lossy JPEG-LS example we’ll use a dataset with 16-bit signed integers,
 which is where the complication starts. The NEAR parameter is defined in terms of
@@ -761,14 +761,14 @@ lossy encoding methods. Any examples of lossy encoding are for
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">JPEG2000</span><span class="p">,</span> <span class="n">j2k_cr</span><span class="o">=</span><span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>  <span class="c1"># 2 quality layers</span>
 </pre></div>
 </div>
-<p>With JPEG 2000 image quality is specified with either the <cite>j2k_cr</cite> or <cite>j2k_psnr</cite>
+<p>With JPEG 2000 image quality is specified with either the <code class="docutils literal notranslate"><span class="pre">j2k_cr</span></code> or <code class="docutils literal notranslate"><span class="pre">j2k_psnr</span></code>
 parameters:</p>
 <ul class="simple">
-<li><p><cite>j2k_cr</cite> is a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> of compression ratios to use for each quality layer
+<li><p><code class="docutils literal notranslate"><span class="pre">j2k_cr</span></code> is a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> of compression ratios to use for each quality layer
 and is directly related to OpenJPEG’s <a class="reference external" href="https://github.com/uclouvain/openjpeg/wiki/DocJ2KCodec">-r compression ratio</a> option. There must
 be at least one layer and the minimum allowable compression ratio is <code class="docutils literal notranslate"><span class="pre">1</span></code>. When
 using multiple layers they should be ordered in decreasing value from left to right.</p></li>
-<li><p><cite>j2k_psnr</cite> is a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> of the peak signal-to-noise ratios (in dB) to use
+<li><p><code class="docutils literal notranslate"><span class="pre">j2k_psnr</span></code> is a <code class="docutils literal notranslate"><span class="pre">list[float]</span></code> of the peak signal-to-noise ratios (in dB) to use
 for each quality layer and is directly related to OpenJPEG’s <a class="reference external" href="https://github.com/uclouvain/openjpeg/wiki/DocJ2KCodec">-q quality</a> option.
 There must be at least one layer and when using multiple layers they should
 be ordered in increasing value from left to right.</p></li>
@@ -854,7 +854,7 @@ be disabled by passing <code class="docutils literal notranslate"><span class="p
 <p>Dataset decompression uses the same backend as accessing compressed <em>Pixel Data</em>,
 so the same <a class="reference internal" href="../../guides/decoding/decoder_options.html"><span class="doc">customization options</span></a> of the decoding
 process apply. For example, to use a <a class="reference internal" href="../../guides/plugin_table.html"><span class="doc">specific plugin</span></a>
-you can pass its name via the <cite>decoding_plugin</cite> argument:</p>
+you can pass its name via the <code class="docutils literal notranslate"><span class="pre">decoding_plugin</span></code> argument:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pydicom</span><span class="w"> </span><span class="kn">import</span> <span class="n">examples</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span> <span class="o">=</span> <span class="n">examples</span><span class="o">.</span><span class="n">jpeg2k</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">decoding_plugin</span><span class="o">=</span><span class="s2">"pylibjpeg"</span><span class="p">)</span>

@@ -638,7 +638,7 @@ function. The following decodes and returns the raw data from the multiplex at
 Definition Sequence</em> then the raw sample data needs to be corrected before it’s
 in the quantity it represents. This correction is given by sample x <em>Channel
 Sensitivity</em> x <em>Channel Sensitivity Correction Factor</em> + <em>Channel Baseline</em>
-and will be applied when <cite>as_raw</cite> is <code class="docutils literal notranslate"><span class="pre">False</span></code> or when using the
+and will be applied when <code class="docutils literal notranslate"><span class="pre">as_raw</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> or when using the
 <a class="reference internal" href="../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.waveform_array" title="pydicom.dataset.Dataset.waveform_array"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Dataset.waveform_array()</span></code></a>
 function:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">arr</span> <span class="o">=</span> <span class="n">ds</span><span class="o">.</span><span class="n">waveform_array</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>

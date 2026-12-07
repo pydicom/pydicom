@@ -643,7 +643,7 @@ dataset in-place:</p>
 </pre></div>
 </div>
 <p>A specific encoding plugin can be used by passing the plugin name via the
-<cite>encoding_plugin</cite> argument:</p>
+<code class="docutils literal notranslate"><span class="pre">encoding_plugin</span></code> argument:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Will set `ds.is_little_endian` and `ds.is_implicit_VR` automatically</span>
 <span class="n">ds</span><span class="o">.</span><span class="n">compress</span><span class="p">(</span><span class="n">RLELossless</span><span class="p">,</span> <span class="n">encoding_plugin</span><span class="o">=</span><span class="s1">'pylibjpeg'</span><span class="p">)</span>
 <span class="n">ds</span><span class="o">.</span><span class="n">save_as</span><span class="p">(</span><span class="s2">"ct_rle_lossless.dcm"</span><span class="p">)</span>

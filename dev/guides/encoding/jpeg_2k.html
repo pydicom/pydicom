@@ -522,7 +522,7 @@
 <p>The requirements for JPEG 2000 encoding are defined in <a class="extlink-dcm reference external" href="http://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.4.html">Section 8.2.4</a> and Annex <a class="extlink-dcm reference external" href="http://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.4.html">A.4.4</a> of Part
 5 of the DICOM Standard. The JPEG 2000 compression scheme is defined by <a class="reference external" href="https://www.iso.org/standard/78321.html">ISO/IEC
 15444-1</a>/<a class="reference external" href="https://www.itu.int/rec/T-REC-T.800-201511-S/en">ITU T.800</a> (the second link has free access).</p>
-<p>The following JPEG 2000 encoding parameters are used by <cite>pylibjpeg</cite> plugin:</p>
+<p>The following JPEG 2000 encoding parameters are used by <code class="docutils literal notranslate"><span class="pre">pylibjpeg</span></code> plugin:</p>
 <ul class="simple">
 <li><p>For <em>JPEG 2000 Lossless</em> the reversible DWT 5-3 wavelet</p></li>
 <li><p>For <em>JPEG 2000</em> the irreversible DWT 9-7 wavelet</p></li>
@@ -716,11 +716,11 @@ purposes only</strong>.</p>
 </div>
 <p>When performing lossy encoding one or more quality layers may be used, with each
 quality layer allowing the reconstruction of the pixel data at a given resolution.
-The image quality of each layer is controlled by passing either the <cite>j2k_cr</cite> or the
-<cite>j2k_psnr</cite> parameter to the <a class="reference internal" href="../../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.compress" title="pydicom.dataset.Dataset.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">function</span></code></a>
+The image quality of each layer is controlled by passing either the <code class="docutils literal notranslate"><span class="pre">j2k_cr</span></code> or the
+<code class="docutils literal notranslate"><span class="pre">j2k_psnr</span></code> parameter to the <a class="reference internal" href="../../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.compress" title="pydicom.dataset.Dataset.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">function</span></code></a>
 as <code class="docutils literal notranslate"><span class="pre">list[float]</span></code>, where:</p>
 <ul>
-<li><p><cite>j2k_cr</cite>: a list of the compression ratios to use for each quality
+<li><p><code class="docutils literal notranslate"><span class="pre">j2k_cr</span></code>: a list of the compression ratios to use for each quality
 layer. There must be at least one quality layer and the minimum allowable
 compression ratio is <code class="docutils literal notranslate"><span class="pre">1</span></code>. When using multiple quality layers they should be
 ordered in decreasing value from left to right:</p>
@@ -732,7 +732,7 @@ ordered in decreasing value from left to right:</p>
 </pre></div>
 </div>
 </li>
-<li><p><cite>j2k_psnr</cite>: a list of the peak signal-to-noise ratios (in dB) to use
+<li><p><code class="docutils literal notranslate"><span class="pre">j2k_psnr</span></code>: a list of the peak signal-to-noise ratios (in dB) to use
 for each quality layer. There must be at least one quality layer and when
 using multiple quality layers they should be ordered in increasing value from
 left to right:</p>

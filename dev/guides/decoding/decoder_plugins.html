@@ -534,8 +534,8 @@ plugin which performs the actual conversion.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">is_available</span><span class="p">(</span><span class="n">uid</span><span class="p">:</span> <span class="n">pydicom</span><span class="o">.</span><span class="n">uid</span><span class="o">.</span><span class="n">UID</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 </pre></div>
 </div>
-<p>Where <cite>uid</cite> is the <em>Transfer Syntax UID</em> for the corresponding decoder as
-a <a class="reference internal" href="../../reference/generated/pydicom.uid.UID.html#pydicom.uid.UID" title="pydicom.uid.UID"><code class="xref py py-class docutils literal notranslate"><span class="pre">UID</span></code></a>. If the plugin supports the <cite>uid</cite> and has
+<p>Where <code class="docutils literal notranslate"><span class="pre">uid</span></code> is the <em>Transfer Syntax UID</em> for the corresponding decoder as
+a <a class="reference internal" href="../../reference/generated/pydicom.uid.UID.html#pydicom.uid.UID" title="pydicom.uid.UID"><code class="xref py py-class docutils literal notranslate"><span class="pre">UID</span></code></a>. If the plugin supports the <code class="docutils literal notranslate"><span class="pre">uid</span></code> and has
 its dependencies met then it should return <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise it should
 return <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
 </li>
@@ -558,8 +558,8 @@ required by the plugin.</p>
 </div>
 <p>Where</p>
 <ul class="simple">
-<li><p><cite>src</cite> is a single frame’s worth of raw compressed data to be decoded.</p></li>
-<li><p><cite>runner</cite> is a <a class="reference internal" href="../../reference/generated/pydicom.pixels.decoders.base.DecodeRunner.html#pydicom.pixels.decoders.base.DecodeRunner" title="pydicom.pixels.decoders.base.DecodeRunner"><code class="xref py py-class docutils literal notranslate"><span class="pre">DecodeRunner</span></code></a> instance
+<li><p><code class="docutils literal notranslate"><span class="pre">src</span></code> is a single frame’s worth of raw compressed data to be decoded.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">runner</span></code> is a <a class="reference internal" href="../../reference/generated/pydicom.pixels.decoders.base.DecodeRunner.html#pydicom.pixels.decoders.base.DecodeRunner" title="pydicom.pixels.decoders.base.DecodeRunner"><code class="xref py py-class docutils literal notranslate"><span class="pre">DecodeRunner</span></code></a> instance
 that manages the decoding process and has access to the decoding options,
 either directly through the class properties or indirectly with the
 <a class="reference internal" href="../../reference/generated/pydicom.pixels.decoders.base.DecodeRunner.html#pydicom.pixels.decoders.base.DecodeRunner.get_option" title="pydicom.pixels.decoders.base.DecodeRunner.get_option"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_option()</span></code></a> method.</p></li>
@@ -585,7 +585,7 @@ of the encoded data, such as <code class="docutils literal notranslate"><span cl
 </ul>
 <p>And conditionally:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">bits_stored</span></code>: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> - required when <cite>pixel_keyword</cite> is <code class="docutils literal notranslate"><span class="pre">&quot;PixelData&quot;</span></code>,
+<li><p><code class="docutils literal notranslate"><span class="pre">bits_stored</span></code>: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> - required when <code class="docutils literal notranslate"><span class="pre">pixel_keyword</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;PixelData&quot;</span></code>,
 the number of bits actually used by each pixel in <cite>src</cite>, e.g. 12-bit pixel data
 (range 0 to 4095) will be contained by 16-bits (range 0 to 65535).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pixel_representation</span></code>: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> - required when
@@ -627,9 +627,9 @@ pixel data as a <a class="reference external" href="https://docs.python.org/3/bu
 <h2>Adding Plugins to a Decoder<a class="headerlink" href="#adding-plugins-to-a-decoder" title="Link to this heading">#</a></h2>
 <p>Additional plugins can be added to an existing decoder with the
 <a class="reference internal" href="../../reference/generated/pydicom.pixels.decoders.base.Decoder.html#pydicom.pixels.decoders.base.Decoder.add_plugin" title="pydicom.pixels.decoders.base.Decoder.add_plugin"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_plugin()</span></code></a> method, which takes the
-a unique <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> <cite>plugin_label</cite>, and a <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> of <code class="docutils literal notranslate"><span class="pre">('the</span> <span class="pre">import</span>
+a unique <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> <code class="docutils literal notranslate"><span class="pre">plugin_label</span></code>, and a <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> of <code class="docutils literal notranslate"><span class="pre">('the</span> <span class="pre">import</span>
 <span class="pre">path</span> <span class="pre">to</span> <span class="pre">the</span> <span class="pre">decoder</span> <span class="pre">function's</span> <span class="pre">module',</span> <span class="pre">'decoder</span> <span class="pre">function</span> <span class="pre">name')</span></code>. For
-example, if you’d import your decoder function <cite>my_decoder_func</cite> with
+example, if you’d import your decoder function <code class="docutils literal notranslate"><span class="pre">my_decoder_func</span></code> with
 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">my_package.decoders</span> <span class="pre">import</span> <span class="pre">my_decoder_func</span></code>, then you’d do the
 following:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pydicom.pixels.decoders</span><span class="w"> </span><span class="kn">import</span> <span class="n">RLELosslessDecoder</span>

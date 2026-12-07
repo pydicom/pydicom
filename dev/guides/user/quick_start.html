@@ -628,7 +628,7 @@ exception:</p>
 <li><p>The file isn’t a DICOM file, or</p></li>
 <li><p>The file contains DICOM data but isn’t in the DICOM File Format</p></li>
 </ul>
-<p>If you’re sure the file contains DICOM data, you can use the <cite>force</cite>
+<p>If you’re sure the file contains DICOM data, you can use the <code class="docutils literal notranslate"><span class="pre">force</span></code>
 keyword parameter to force reading:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span> <span class="o">=</span> <span class="n">dcmread</span><span class="p">(</span><span class="n">no_meta_path</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
@@ -1133,8 +1133,8 @@ write the dataset to the supplied path:</p>
 as-is. This means that even if your dataset is not conformant to the
 <a class="extlink-dcm reference external" href="http://dicom.nema.org/medical/dicom/current/output/chtml/part10/chapter_7.html">DICOM File Format</a> it will
 still be written exactly as given. To be certain you’re writing the
-dataset in the DICOM File Format you can use the <cite>enforce_file_format</cite> keyword
-parameter:</p>
+dataset in the DICOM File Format you can use the <code class="docutils literal notranslate"><span class="pre">enforce_file_format</span></code>
+keyword parameter:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span><span class="o">.</span><span class="n">save_as</span><span class="p">(</span><span class="s1">'out.dcm'</span><span class="p">,</span> <span class="n">enforce_file_format</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1289,7 +1289,7 @@ minimum required:</p>
 <p>If you need the elements from the dataset’s <a class="extlink-dcm reference external" href="http://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html">Image Pixel</a>
 module in order to perform any required image processing operations (such as
 <a class="reference internal" href="../../reference/generated/pydicom.pixels.apply_rescale.html#pydicom.pixels.apply_rescale" title="pydicom.pixels.apply_rescale"><code class="xref py py-func docutils literal notranslate"><span class="pre">rescale</span></code></a> and <a class="reference internal" href="../../reference/generated/pydicom.pixels.apply_windowing.html#pydicom.pixels.apply_windowing" title="pydicom.pixels.apply_windowing"><code class="xref py py-func docutils literal notranslate"><span class="pre">windowing</span></code></a>),
-you can pass an empty <code class="docutils literal notranslate"><span class="pre">Dataset</span></code> via the <cite>ds_out</cite> parameter, which will be populated by the
+you can pass an empty <code class="docutils literal notranslate"><span class="pre">Dataset</span></code> via the <code class="docutils literal notranslate"><span class="pre">ds_out</span></code> parameter, which will be populated by the
 group <code class="docutils literal notranslate"><span class="pre">0x0028</span></code> elements:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">pydicom.dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span> <span class="o">=</span> <span class="n">Dataset</span><span class="p">()</span>
@@ -1414,7 +1414,7 @@ can be read and decoded using <a class="reference internal" href="../../referenc
 <span class="go">'Doe^Archibald'</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="../../reference/generated/pydicom.fileset.FileSet.html#pydicom.fileset.FileSet.find" title="pydicom.fileset.FileSet.find"><code class="xref py py-meth docutils literal notranslate"><span class="pre">find()</span></code></a> also supports the use of the <cite>load</cite> parameter:</p>
+<p><a class="reference internal" href="../../reference/generated/pydicom.fileset.FileSet.html#pydicom.fileset.FileSet.find" title="pydicom.fileset.FileSet.find"><code class="xref py py-meth docutils literal notranslate"><span class="pre">find()</span></code></a> also supports the use of the <code class="docutils literal notranslate"><span class="pre">load</span></code> parameter:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">PhotometricInterpretation</span><span class="o">=</span><span class="s1">'MONOCHROME1'</span><span class="p">))</span>
 <span class="go">0</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">PhotometricInterpretation</span><span class="o">=</span><span class="s1">'MONOCHROME1'</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>

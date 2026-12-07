@@ -44,7 +44,7 @@ by the way lossy JPEG-LS encoding works:
   assumed to be unsigned during compression
 * JPEG-LS uses the specified absolute pixel value error as the constraint when
   performing lossy encoding (the NEAR parameter - in *pydicom* this is the
-  `jls_error` parameter passed to the :meth:`encoding functions
+  ``jls_error`` parameter passed to the :meth:`encoding functions
   <pydicom.dataset.Dataset.compress>`)
 
 Because of this, even though a NEAR value of ``1`` should limit the absolute
@@ -192,8 +192,8 @@ JPEG-LS Near-lossless
     purposes only**.
 
 When using the *JPEG-LS Near-lossless* transfer syntax, image quality is
-controlled by passing the `jls_error` parameter to the :meth:`encoding function
-<pydicom.dataset.Dataset.compress>`. `jls_error` is directly related to the JPEG-LS
+controlled by passing the ``jls_error`` parameter to the :meth:`encoding function
+<pydicom.dataset.Dataset.compress>`. ``jls_error`` is directly related to the JPEG-LS
 NEAR parameter, which is the allowed absolute error in pixel intensity units from
 the compression process and should be in the range ``(0, 2**BitsStored - 1)``.
 

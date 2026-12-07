@@ -684,7 +684,7 @@ searches the corresponding DICOMDIR records:</p>
 </pre></div>
 </div>
 <p>The search can be expanded to the File-set’s managed instances by supplying
-the <cite>load</cite> parameter, at the cost of a longer search time due to having
+the <code class="docutils literal notranslate"><span class="pre">load</span></code> parameter, at the cost of a longer search time due to having
 to read and decode the corresponding files:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fs</span><span class="o">.</span><span class="n">find_values</span><span class="p">(</span><span class="s2">"PhotometricInterpretation"</span><span class="p">)</span>
 <span class="go">[]</span>
@@ -710,7 +710,7 @@ can then be read and decoded using <a class="reference internal" href="../refere
 <span class="go">MONOCHROME2</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="../reference/generated/pydicom.fileset.FileSet.html#pydicom.fileset.FileSet.find" title="pydicom.fileset.FileSet.find"><code class="xref py py-func docutils literal notranslate"><span class="pre">find()</span></code></a> also supports the use of the <cite>load</cite>
+<p><a class="reference internal" href="../reference/generated/pydicom.fileset.FileSet.html#pydicom.fileset.FileSet.find" title="pydicom.fileset.FileSet.find"><code class="xref py py-func docutils literal notranslate"><span class="pre">find()</span></code></a> also supports the use of the <code class="docutils literal notranslate"><span class="pre">load</span></code>
 parameter:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">fs</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">PatientID</span><span class="o">=</span><span class="s1">'77654033'</span><span class="p">,</span> <span class="n">PhotometricInterpretation</span><span class="o">=</span><span class="s1">'MONOCHROME1'</span><span class="p">))</span>
 <span class="go">0</span>

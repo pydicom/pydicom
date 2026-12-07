@@ -592,7 +592,7 @@ by the way lossy JPEG-LS encoding works:</p>
 assumed to be unsigned during compression</p></li>
 <li><p>JPEG-LS uses the specified absolute pixel value error as the constraint when
 performing lossy encoding (the NEAR parameter - in <em>pydicom</em> this is the
-<cite>jls_error</cite> parameter passed to the <a class="reference internal" href="../../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.compress" title="pydicom.dataset.Dataset.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">functions</span></code></a>)</p></li>
+<code class="docutils literal notranslate"><span class="pre">jls_error</span></code> parameter passed to the <a class="reference internal" href="../../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.compress" title="pydicom.dataset.Dataset.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">functions</span></code></a>)</p></li>
 </ul>
 <p>Because of this, even though a NEAR value of <code class="docutils literal notranslate"><span class="pre">1</span></code> should limit the absolute
 pixel value error to 1 intensity unit, it’s possible to have pixels with an
@@ -729,7 +729,7 @@ encoding methods. Any examples of lossy encoding are for <strong>illustration
 purposes only</strong>.</p>
 </div>
 <p>When using the <em>JPEG-LS Near-lossless</em> transfer syntax, image quality is
-controlled by passing the <cite>jls_error</cite> parameter to the <a class="reference internal" href="../../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.compress" title="pydicom.dataset.Dataset.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">function</span></code></a>. <cite>jls_error</cite> is directly related to the JPEG-LS
+controlled by passing the <code class="docutils literal notranslate"><span class="pre">jls_error</span></code> parameter to the <a class="reference internal" href="../../reference/generated/pydicom.dataset.Dataset.html#pydicom.dataset.Dataset.compress" title="pydicom.dataset.Dataset.compress"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encoding</span> <span class="pre">function</span></code></a>. <code class="docutils literal notranslate"><span class="pre">jls_error</span></code> is directly related to the JPEG-LS
 NEAR parameter, which is the allowed absolute error in pixel intensity units from
 the compression process and should be in the range <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">2**BitsStored</span> <span class="pre">-</span> <span class="pre">1)</span></code>.</p>
 <p>Lossy compression of unsigned pixel data with a maximum error of 2 pixel
