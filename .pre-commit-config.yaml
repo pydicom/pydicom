@@ -24,12 +24,12 @@ repos:
       - id: rst-directive-colons
       - id: rst-inline-touching-normal
   - repo: https://github.com/crate-ci/typos
-    rev: v1
+    rev: v1.53.0
     hooks:
       - id: typos
         exclude: _.*_dict.py
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.12
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         files: src
