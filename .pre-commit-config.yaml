@@ -16,7 +16,13 @@ repos:
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-
+  - repo: https://github.com/pre-commit/pygrep-hooks
+    rev: v1.10.0
+    hooks:
+      - id: rst-backticks
+        exclude: doc/release_notes
+      - id: rst-directive-colons
+      - id: rst-inline-touching-normal
   - repo: https://github.com/crate-ci/typos
     rev: v1
     hooks:

@@ -8,7 +8,7 @@ The requirements for JPEG 2000 encoding are defined in :dcm:`Section 8.2.4
 15444-1 <https://www.iso.org/standard/78321.html>`_/`ITU T.800
 <https://www.itu.int/rec/T-REC-T.800-201511-S/en>`_ (the second link has free access).
 
-The following JPEG 2000 encoding parameters are used by `pylibjpeg` plugin:
+The following JPEG 2000 encoding parameters are used by ``pylibjpeg`` plugin:
 
 * For *JPEG 2000 Lossless* the reversible DWT 5-3 wavelet
 * For *JPEG 2000* the irreversible DWT 9-7 wavelet
@@ -176,11 +176,11 @@ JPEG 2000
 
 When performing lossy encoding one or more quality layers may be used, with each
 quality layer allowing the reconstruction of the pixel data at a given resolution.
-The image quality of each layer is controlled by passing either the `j2k_cr` or the
-`j2k_psnr` parameter to the :meth:`encoding function<pydicom.dataset.Dataset.compress>`
+The image quality of each layer is controlled by passing either the ``j2k_cr`` or the
+``j2k_psnr`` parameter to the :meth:`encoding function<pydicom.dataset.Dataset.compress>`
 as ``list[float]``, where:
 
-* `j2k_cr`: a list of the compression ratios to use for each quality
+* ``j2k_cr``: a list of the compression ratios to use for each quality
   layer. There must be at least one quality layer and the minimum allowable
   compression ratio is ``1``. When using multiple quality layers they should be
   ordered in decreasing value from left to right::
@@ -191,7 +191,7 @@ as ``list[float]``, where:
     # 2 quality layers at 5:1, and 2:1
     j2k_cr = [5, 2]
 
-* `j2k_psnr`: a list of the peak signal-to-noise ratios (in dB) to use
+* ``j2k_psnr``: a list of the peak signal-to-noise ratios (in dB) to use
   for each quality layer. There must be at least one quality layer and when
   using multiple quality layers they should be ordered in increasing value from
   left to right::

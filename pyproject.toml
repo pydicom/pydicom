@@ -1,5 +1,5 @@
 [build-system]
-requires = ["flit_core >=3.12,<5"]
+requires = ["flit_core >=4.0.2,<5"]
 build-backend = "flit_core.buildapi"
 
 [project]
@@ -26,7 +26,7 @@ dependencies = []
 description = "A pure Python package for reading and writing DICOM data"
 # dynamic = ["version"]
 keywords = ["dicom", "python", "medical", "imaging"]
-license = "MIT"
+license = "MIT AND BSD-3-Clause"
 license-files = ["LICENSE"]
 name = "pydicom"
 readme = "README.md"
@@ -43,7 +43,6 @@ pixeldata = [
     "pyjpegls",
     "pylibjpeg[openjpeg]",
     "pylibjpeg[rle]",
-    "pylibjpeg-libjpeg",
     "python-gdcm"
 ]
 
@@ -93,7 +92,7 @@ dev = [
 
 
 [tool.ruff]
-include = ["src/*.py", "tests/*.py", "doc/*.py"]
+include = ["src/*.py", "tests/*.py", "doc/*.py", "util/*.py"]
 
 [tool.ruff.lint]
 extend-select = [
@@ -130,6 +129,7 @@ max-statements = 108
 "src/pydicom/uid.py" = ["E501"]
 "src/pydicom/sr/*_dict.py" = ["E501", "F601"]
 "tests/*.py" = ["F401"]
+"util/*.py" = ["BLE001", "E501"]
 
 [tool.ruff.format]
 exclude = ["src/pydicom/_*_dict.py", "src/pydicom/sr/_*_dict.py"]
@@ -137,7 +137,6 @@ exclude = ["src/pydicom/_*_dict.py", "src/pydicom/sr/_*_dict.py"]
 [tool.mypy]
 python_version = "3.10"
 files = "src/"
-exclude = ["src/pydicom/benchmarks/", "src/pydicom/pixel_data_handlers/pillow_handler.py"]
 warn_redundant_casts = false
 warn_unused_ignores = false
 warn_return_any = true

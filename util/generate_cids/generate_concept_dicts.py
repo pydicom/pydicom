@@ -1,25 +1,22 @@
 #!/usr/bin/env python
-# Encoding required to deal with 'micro' character
-"""Script for auto-generating DICOM SR context groups from FHIR JSON value set
-resources.
 
-
+"""
+Script for auto-generating DICOM SR context groups from FHIR JSON value set resources.
 """
 
 import argparse
-from io import BytesIO
-import json
-from keyword import iskeyword
 import ftplib
+import json
 import logging
 import os
-from pathlib import Path
 import re
-from pprint import pprint
 import urllib.request as urllib_request
-from xml.etree import ElementTree as ET
 import zipfile
-
+from io import BytesIO
+from keyword import iskeyword
+from pathlib import Path
+from pprint import pprint
+from xml.etree import ElementTree as ET
 
 LOGGER = logging.getLogger(__name__)
 
@@ -724,15 +721,13 @@ def write_snomed_mapping(snomed_codes: list[tuple[str, str, str]]) -> None:
 
         # Write the SCT -> SRT mapping
         f.write("\nmapping['SCT'] = {\n")
-        for sct, srt, _ in snomed_codes:
-            f.write(f"    '{sct}': '{srt}',\n")
+        f.writelines(f"    '{sct}': '{srt}',\n" for sct, srt, _ in snomed_codes)
 
         f.write("}\n")
 
         # Write the SRT -> SCT mapping
         f.write("\nmapping['SRT'] = {\n")
-        for sct, srt, _ in snomed_codes:
-            f.write(f"     '{srt}': '{sct}',\n")
+        f.writelines(f"     '{srt}': '{sct}',\n" for sct, srt, _ in snomed_codes)
 
         f.write("}")
 

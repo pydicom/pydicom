@@ -64,7 +64,7 @@ This indicates that either:
 * The file isn't a DICOM file, or
 * The file contains DICOM data but isn't in the DICOM File Format
 
-If you're sure the file contains DICOM data, you can use the `force`
+If you're sure the file contains DICOM data, you can use the ``force``
 keyword parameter to force reading::
 
   >>> ds = dcmread(no_meta_path, force=True)
@@ -584,8 +584,8 @@ By default, :meth:`~pydicom.dataset.Dataset.save_as` will write the dataset
 as-is. This means that even if your dataset is not conformant to the
 :dcm:`DICOM File Format<part10/chapter_7.html>` it will
 still be written exactly as given. To be certain you're writing the
-dataset in the DICOM File Format you can use the `enforce_file_format` keyword
-parameter::
+dataset in the DICOM File Format you can use the ``enforce_file_format``
+keyword parameter::
 
     >>> ds.save_as('out.dcm', enforce_file_format=True)
 
