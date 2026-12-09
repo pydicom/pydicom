@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:00.304** total execution time for 5 files **from auto_examples/input_output**:
+**00:00.302** total execution time for 5 files **from auto_examples/input_output**:
 
 .. container::
 
@@ -36,10 +36,10 @@ Computation times
      - 00:00.201
      - 0.0
    * - :ref:`sphx_glr_auto_examples_input_output_plot_read_dicom.py` (``plot_read_dicom.py``)
-     - 00:00.091
+     - 00:00.090
      - 0.0
    * - :ref:`sphx_glr_auto_examples_input_output_plot_printing_dataset.py` (``plot_printing_dataset.py``)
-     - 00:00.005
+     - 00:00.004
      - 0.0
    * - :ref:`sphx_glr_auto_examples_input_output_plot_write_dicom.py` (``plot_write_dicom.py``)
      - 00:00.004
