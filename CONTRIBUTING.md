@@ -86,7 +86,7 @@ GitHub, clone, and develop on a branch. Steps:
 8. Follow [these instructions](https://help.github.com/articles/creating-a-pull-request-from-a-fork) to create a pull request from your fork. This will send an email to the committers.
 
 (If any of the above seems like magic to you, please look up the
-[Git documentation](https://git-scm.com/documentation) on the web, or ask a friend or another contributor for help.)
+[Git documentation](https://git-scm.com/doc) on the web, or ask a friend or another contributor for help.)
 
 Pull Request Checklist
 ----------------------

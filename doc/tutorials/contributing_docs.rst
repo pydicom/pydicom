@@ -37,7 +37,7 @@ Build and preview the documentation
 ===================================
 
 *pydicom's* documentation consists of a series of `reStructuredText
-<https://thomas-cokelaer.info/tutorials/sphinx/rest_syntax.html>`_ (reST) files
+<https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html>`_ (reST) files
 located in the project's ``pydicom/doc`` directory which are converted to
 HTML using `Sphinx <http://www.sphinx-doc.org>`_ during our build process.
 To build the documentation locally, navigate to the ``doc`` directory and
