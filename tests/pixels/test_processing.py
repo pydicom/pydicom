@@ -702,6 +702,24 @@ class TestApplyColorLUT:
         with pytest.raises(ValueError, match=msg):
             apply_color_lut(np.asarray([[0, 1]], dtype="uint8"), ds=ds)
 
+    def test_8_bit_entries_more_than_256_entries(self):
+        """Test a palette LUT with 8-bit entries and more than 256 of them."""
+        # The number of entries is independent of the depth of each entry, so
+        #   an IV above 255 must still index the LUT rather than wrap around
+        ds = Dataset()
+        nr_entries = 4096
+        lut = bytes(idx // 16 for idx in range(nr_entries))
+        for colour in ("Red", "Green", "Blue"):
+            setattr(
+                ds, f"{colour}PaletteColorLookupTableDescriptor", [nr_entries, 0, 8]
+            )
+            setattr(ds, f"{colour}PaletteColorLookupTableData", lut)
+        arr = np.asarray([[0, 255, 256, 1024, 4095, 60000]], dtype="uint16")
+
+        rgb = apply_color_lut(arr, ds)
+        assert "uint8" == rgb.dtype
+        assert [[0, 15, 16, 64, 255, 255]] == rgb[..., 0].tolist()
+
     def test_uint08_16(self):
         """Test uint8 Pixel Data with 16-bit LUT entries."""
         ds = dcmread(PAL_08_200_0_16_1F, force=True)
