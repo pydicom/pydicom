@@ -40,12 +40,12 @@ install `NumPy <https://numpy.org/>`_ as well as the library the handler is
 based on.
 
 For example, if you're working on the
-:mod:`~pydicom.pixel_data_handlers.pillow_handler`
+:mod:`~pydicom.pixels.decoders.pillow`
 you'll also need to install `Pillow <https://pillow.readthedocs.io/>`_::
 
   $ pip install numpy pillow
 
-See the `installation page</guides/user/installation>`_ for details on installing
+See the :doc:`installation page </guides/user/installation>` for details on installing
 the optional libraries.
 
 
