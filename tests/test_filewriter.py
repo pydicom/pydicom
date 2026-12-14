@@ -11,7 +11,7 @@ from pathlib import Path
 import pickle
 import platform
 
-from struct import unpack
+from struct import pack, unpack
 from tempfile import TemporaryFile
 from typing import cast
 import zlib
@@ -1099,6 +1099,32 @@ class TestCorrectAmbiguousVR:
         else:
             assert elem.VR == "US"
             assert elem.value == [0, 100, 200, 65535]
+
+    @pytest.mark.parametrize("little_endian", [True, False])
+    @pytest.mark.parametrize("nr_entries", [32767, 32768, 65536])
+    def test_write_long_lut_data_as_int_values(self, little_endian, nr_entries):
+        """Test writing LUTData ints that are too long for US in explicit VR."""
+        ds = Dataset()
+        ds.PixelRepresentation = 0
+        ds.ModalityLUTSequence = [Dataset()]
+        item = ds.ModalityLUTSequence[0]
+        item.LUTDescriptor = [nr_entries % 65536, 0, 16]
+        item.ModalityLUTType = "HU"
+        item.LUTData = list(range(nr_entries))
+
+        fp = DicomBytesIO()
+        with assert_no_warning():
+            ds.save_as(fp, implicit_vr=False, little_endian=little_endian)
+
+        fp.seek(0)
+        elem = dcmread(fp, force=True).ModalityLUTSequence[0]["LUTData"]
+        if nr_entries == 32767:
+            assert elem.VR == "US"
+            assert elem.value == list(range(nr_entries))
+        else:
+            assert elem.VR == "OW"
+            fmt = f"{'<' if little_endian else '>'}{nr_entries}H"
+            assert elem.value == pack(fmt, *range(nr_entries))
 
     def dataset_with_modality_lut_sequence(self, pixel_repr):
         ds = Dataset()
