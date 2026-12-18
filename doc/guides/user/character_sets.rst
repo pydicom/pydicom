@@ -26,31 +26,61 @@ for non-Latin text are:
 ``ISO_IR 100``                    Latin alphabet No. 1 (Western European)
 ================================  =========================================
 
+Which elements it applies to
+----------------------------
+
+*Specific Character Set* only applies to elements with one of these value
+representations (see :dcm:`Part 5, Sections 6.1.2.3 and 6.1.2.4
+<part05/chapter_6.html#sect_6.1.2.3>` and :dcm:`Table 6.2-1
+<part05/sect_6.2.html#table_6.2-1>`):
+
+* **SH** (Short String), **LO** (Long String) and **UC** (Unlimited
+  Characters)
+* **ST** (Short Text), **LT** (Long Text) and **UT** (Unlimited Text)
+* **PN** (Person Name)
+
+All other string VRs always use the default character repertoire, whatever
+the value of *Specific Character Set*. This includes **CS** (Code String,
+for example *Patient's Sex* or *Modality*), **AE**, **AS**, **DS**, **IS**,
+**UI** and **UR**, and the date and time VRs **DA**, **DT** and **TM**.
+*pydicom* only uses *Specific Character Set* when decoding and encoding values
+of the VRs listed above.
+
+Some further rules from the Standard:
+
+* Private Creator values use the default character repertoire, even though
+  their VR is LO (:dcm:`Part 5, Section 7.8.1
+  <part05/sect_7.8.html#sect_7.8.1>`).
+* A sequence item uses the *Specific Character Set* of the dataset that
+  contains it, unless the item has its own *Specific Character Set*
+  (:dcm:`Part 5, Section 7.5.3 <part05/sect_7.5.3.html>`).
+
 Reading
 -------
 
 When a dataset is read, text values are decoded with the character set in
 *Specific Character Set*. The original bytes of a
 :class:`~valuerep.PersonName` are kept in
-:attr:`~valuerep.PersonName.original_string`::
+:attr:`~valuerep.PersonName.original_string`. This example uses the name from
+:dcm:`Part 5, Annex J.1 <part05/chapter_J.html#sect_J.1>`, encoded as UTF-8::
 
     >>> from io import BytesIO
     >>> from pydicom import Dataset, dcmread
     >>> ds = Dataset()
     >>> ds.SpecificCharacterSet = "ISO_IR 192"
-    >>> ds.PatientName = "王^小明"
-    >>> ds.InstitutionName = "範例醫院"
+    >>> ds.PatientName = "Wang^XiaoDong=王^小東="
     >>> buffer = BytesIO()
     >>> ds.save_as(buffer, implicit_vr=False, little_endian=True, enforce_file_format=False)
     >>> buffer.seek(0)
     0
     >>> ds = dcmread(buffer, force=True)
-    >>> ds.PatientName.family_name, ds.PatientName.given_name
-    ('王', '小明')
-    >>> ds.InstitutionName
-    '範例醫院'
+    >>> ds.PatientName.ideographic
+    '王^小東'
     >>> ds["PatientName"].value.original_string
-    b'\xe7\x8e\x8b^\xe5\xb0\x8f\xe6\x98\x8e'
+    b'Wang^XiaoDong=\xe7\x8e\x8b^\xe5\xb0\x8f\xe6\x9d\xb1'
+
+The bytes are the same as in Annex J.1, except that *pydicom* drops the empty
+trailing component group, and with it the final ``=``.
 
 Writing
 -------
@@ -61,7 +91,7 @@ change it for you. If a value can't be encoded with the given character set,
 *pydicom* warns and writes replacement characters, so the text is lost::
 
     >>> ds = Dataset()  # no Specific Character Set: ASCII
-    >>> ds.PatientName = "王^小明"
+    >>> ds.PatientName = "Wang^XiaoDong=王^小東="
     >>> ds.save_as(BytesIO(), implicit_vr=False, little_endian=True, enforce_file_format=False)  # doctest: +SKIP
     UserWarning: Failed to encode value with encodings: iso8859 - using replacement characters in encoded string
 
@@ -78,23 +108,26 @@ written in Chinese, Japanese or Korean characters together with a romanized
 form. Use :meth:`~valuerep.PersonName.from_named_components` to build such a
 value, and the :attr:`~valuerep.PersonName.alphabetic`,
 :attr:`~valuerep.PersonName.ideographic` and
-:attr:`~valuerep.PersonName.phonetic` properties to read each group::
+:attr:`~valuerep.PersonName.phonetic` properties to read each group. This
+example uses the name from :dcm:`Part 5, Annex J.3
+<part05/sect_J.3.html>`::
 
     >>> from pydicom.valuerep import PersonName
     >>> name = PersonName.from_named_components(
     ...     family_name="Wang",
-    ...     given_name="Xiaoming",
+    ...     given_name="XiaoDong",
     ...     family_name_ideographic="王",
-    ...     given_name_ideographic="小明",
-    ...     encodings=["ISO_IR 192"],
+    ...     given_name_ideographic="小东",
+    ...     encodings=["GB18030"],
     ... )
     >>> str(name)
-    'Wang^Xiaoming=王^小明'
+    'Wang^XiaoDong=王^小东'
     >>> name.alphabetic, name.ideographic
-    ('Wang^Xiaoming', '王^小明')
+    ('Wang^XiaoDong', '王^小东')
 
-The same value written with ``GB18030`` keeps the alphabetic group in ASCII
-and encodes the ideographic group as GB18030::
+Written with ``GB18030``, the alphabetic group stays in ASCII and the
+ideographic group is encoded as GB18030; again the bytes are the same as in
+Annex J.3 without the final ``=``::
 
     >>> ds = Dataset()
     >>> ds.SpecificCharacterSet = "GB18030"
@@ -105,17 +138,35 @@ and encodes the ideographic group as GB18030::
     0
     >>> ds = dcmread(buffer, force=True)
     >>> ds.PatientName.ideographic
-    '王^小明'
+    '王^小东'
     >>> ds["PatientName"].value.original_string
-    b'Wang^Xiaoming=\xcd\xf5^\xd0\xa1\xc3\xf7'
+    b'Wang^XiaoDong=\xcd\xf5^\xd0\xa1\xb6\xab'
 
 Character sets with code extensions (the ``ISO 2022 ...`` terms) switch
 between character sets inside a value with escape sequences; *pydicom*
-handles those when decoding and encoding. Functions for working with
-character sets directly, such as :func:`~charset.decode_element` and
-:func:`~charset.encode_string`, are in :mod:`pydicom.charset`; see
-:ref:`api_charset`.
+handles those when decoding and encoding. This example uses the Japanese name
+from :dcm:`Part 5, Annex H.3.1 <part05/sect_H.3.html#sect_H.3.1>`, where the
+first value of *Specific Character Set* is empty (the default repertoire)::
+
+    >>> ds = Dataset()
+    >>> ds.SpecificCharacterSet = ["", "ISO 2022 IR 87"]
+    >>> ds.PatientName = "Yamada^Tarou=山田^太郎=やまだ^たろう"
+    >>> buffer = BytesIO()
+    >>> ds.save_as(buffer, implicit_vr=False, little_endian=True, enforce_file_format=False)
+    >>> buffer.seek(0)
+    0
+    >>> ds = dcmread(buffer, force=True)
+    >>> ds.PatientName.phonetic
+    'やまだ^たろう'
+    >>> ds["PatientName"].value.original_string
+    b'Yamada^Tarou=\x1b$B;3ED\x1b(B^\x1b$BB@O:\x1b(B=\x1b$B$d$^$@\x1b(B^\x1b$B$?$m$&\x1b(B'
+
+Functions for working with character sets directly, such as
+:func:`~charset.decode_element` and :func:`~charset.encode_string`, are in
+:mod:`pydicom.charset`; see :ref:`api_charset`.
 
 .. note::
 
-    The names in the examples are made up.
+    The names in the examples are the example names from DICOM
+    :dcm:`Part 5, Annexes H and J <part05/chapter_H.html>`, so the encoded
+    bytes can be checked against the Standard.
