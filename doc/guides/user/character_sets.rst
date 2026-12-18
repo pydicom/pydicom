@@ -43,8 +43,6 @@ All other string VRs always use the default character repertoire, whatever
 the value of *Specific Character Set*. This includes **CS** (Code String,
 for example *Patient's Sex* or *Modality*), **AE**, **AS**, **DS**, **IS**,
 **UI** and **UR**, and the date and time VRs **DA**, **DT** and **TM**.
-*pydicom* only uses *Specific Character Set* when decoding and encoding values
-of the VRs listed above.
 
 Some further rules from the Standard:
 
@@ -164,9 +162,3 @@ first value of *Specific Character Set* is empty (the default repertoire)::
 Functions for working with character sets directly, such as
 :func:`~charset.decode_element` and :func:`~charset.encode_string`, are in
 :mod:`pydicom.charset`; see :ref:`api_charset`.
-
-.. note::
-
-    The names in the examples are the example names from DICOM
-    :dcm:`Part 5, Annexes H and J <part05/chapter_H.html>`, so the encoded
-    bytes can be checked against the Standard.
