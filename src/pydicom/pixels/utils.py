@@ -3,10 +3,6 @@
 
 from collections.abc import Iterable, Iterator
 
-try:
-    from collections.abc import Buffer  # type: ignore[attr-defined]
-except ImportError:
-    from collections.abc import ByteString as Buffer  # Python 3.10, 3.11
 import math
 import importlib
 import logging
@@ -735,7 +731,7 @@ def decompress(
     return ds
 
 
-def expand_ybr422(src: Buffer, bits_allocated: int) -> bytes:
+def expand_ybr422(src: bytes | bytearray | memoryview, bits_allocated: int) -> bytes:
     """Return ``YBR_FULL_422`` data expanded to ``YBR_FULL``.
 
     Uncompressed datasets with a (0028,0004) *Photometric Interpretation* of
@@ -746,8 +742,8 @@ def expand_ybr422(src: Buffer, bits_allocated: int) -> bytes:
 
     Parameters
     ----------
-    src : bytes or bytearray
-        The YBR_FULL_422 pixel data to be expanded.
+    src : bytes, bytearray or memoryview
+        The YBR_FULL_422 pixel data to be expanded as a sequence of bytes.
     bits_allocated : int
         The number of bits used to store each pixel, as given by (0028,0100)
         *Bits Allocated*.
