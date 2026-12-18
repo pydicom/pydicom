@@ -10,7 +10,6 @@ from typing import cast
 from pydicom import uid
 from pydicom.pixels.decoders.base import DecodeRunner
 from pydicom.pixels.utils import _passes_version_check
-from pydicom.pixels.common import PhotometricInterpretation as PI
 
 try:
     from pylibjpeg.utils import get_pixel_data_decoders, Decoder
@@ -96,11 +95,7 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytearray:  # type: ignor
             runner.set_frame_option(runner.index, "planar_configuration", 1)
 
         if tsyntax in _OPENJPEG_SYNTAXES:
-            # pylibjpeg-openjpeg returns YBR_ICT and YBR_RCT as RGB
-            if runner.photometric_interpretation in (PI.YBR_ICT, PI.YBR_RCT):
-                runner.set_frame_option(
-                    runner.index, "photometric_interpretation", PI.RGB
-                )
+            runner._set_j2k_rgb(src)
 
             # pylibjpeg-openjpeg pixel container size is based on J2K precision
             precision = runner.get_frame_option(
