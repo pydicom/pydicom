@@ -1353,7 +1353,7 @@ def _expand_segmented_lut(
             # C.7.9.2.2: Linear segment
             if lut:
                 y0 = lut[-1]
-            elif last_value:
+            elif last_value is not None:
                 # Indirect segment with linear segment at 0th offset
                 y0 = last_value
             else:
