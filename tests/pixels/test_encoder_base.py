@@ -21,6 +21,7 @@ from pydicom.pixels.encoders.base import Encoder, EncodeRunner
 from pydicom.pixels.utils import get_expected_length, unpack_bits
 from pydicom.uid import (
     UID,
+    DeflatedImageFrameCompression,
     ExplicitVRBigEndian,
     RLELossless,
     JPEGLSLossless,
@@ -1057,7 +1058,7 @@ class TestEncodeRunner_GetFrame:
     def test_buffer_08(self):
         """Test get_frame() using [0, 8)-bit samples with N-bit containers."""
         # [0, 8)-bit samples should be in 8-bit containers
-        runner = EncodeRunner(RLELossless)
+        runner = EncodeRunner(JPEG2000Lossless)
         opts = {
             "rows": 1,
             "columns": 2,
@@ -1107,7 +1108,7 @@ class TestEncodeRunner_GetFrame:
     def test_buffer_16(self):
         """Test get_frame() using [8, 16)-bit samples with N-bit containers."""
         # [8, 16)-bit samples should be in 16-bit containers
-        runner = EncodeRunner(RLELossless)
+        runner = EncodeRunner(JPEG2000Lossless)
         opts = {
             "rows": 1,
             "columns": 2,
@@ -1156,7 +1157,7 @@ class TestEncodeRunner_GetFrame:
 
     def test_buffer_24(self):
         """Test get_frame() using [16, 24)-bit samples with N-bit containers."""
-        runner = EncodeRunner(RLELossless)
+        runner = EncodeRunner(JPEG2000Lossless)
         # [16, 24)-bit samples should be in 32-bit containers
         opts = {
             "rows": 1,
@@ -1214,7 +1215,7 @@ class TestEncodeRunner_GetFrame:
 
     def test_buffer_32(self):
         """Test get_frame() using [25, 32)-bit samples with N-bit containers."""
-        runner = EncodeRunner(RLELossless)
+        runner = EncodeRunner(JPEG2000Lossless)
         # [25, 32)-bit samples should be in 32-bit containers
         opts = {
             "rows": 1,
@@ -1545,6 +1546,58 @@ class TestEncodeRunner_GetFrame:
                 b"\x07\x00\x00\x00\x00\x00\x00\x00"
                 b"\x08\x00\x00\x00\x00\x00\x00\x00"
             )
+
+    @pytest.mark.parametrize("uid", [RLELossless, DeflatedImageFrameCompression])
+    def test_buffer_bits_allocated_container(self, uid):
+        """Test get_frame() keeps the Bits Allocated container for buffers."""
+        # RLE Lossless and Deflated Image Frame Compression encode the samples
+        #   as stored, so the container must not be sized using Bits Stored
+        runner = EncodeRunner(uid)
+        opts = {
+            "rows": 1,
+            "columns": 2,
+            "number_of_frames": 2,
+            "samples_per_pixel": 1,
+            "pixel_representation": 0,
+            "photometric_interpretation": PI.MONOCHROME2,
+            "bits_stored": 8,
+        }
+        for bits_allocated in (16, 32, 64):
+            opts["bits_allocated"] = bits_allocated
+            padding = b"\x00" * (bits_allocated // 8 - 1)
+            f1 = b"\x01" + padding + b"\x02" + padding
+            f2 = b"\x03" + padding + b"\x04" + padding
+            runner.set_options(**opts)
+            runner.set_source(f1 + f2)
+            assert runner.get_frame(0) == f1
+            assert runner.get_frame(1) == f2
+            assert runner.get_frame_option(0, "bits_allocated") == bits_allocated
+            assert runner.get_frame_option(1, "bits_allocated") == bits_allocated
+
+    @pytest.mark.parametrize("uid", [RLELossless, DeflatedImageFrameCompression])
+    def test_arr_bits_allocated_container(self, uid):
+        """Test get_frame() keeps the Bits Allocated container for ndarrays."""
+        runner = EncodeRunner(uid)
+        opts = {
+            "rows": 1,
+            "columns": 2,
+            "number_of_frames": 1,
+            "samples_per_pixel": 1,
+            "pixel_representation": 1,
+            "photometric_interpretation": PI.MONOCHROME2,
+            "bits_allocated": 16,
+            "bits_stored": 8,
+        }
+        runner.set_options(**opts)
+        # Same container as Bits Allocated
+        runner.set_source(np.asarray([[1, -2]], dtype="<i2"))
+        assert runner.get_frame(None) == b"\x01\x00\xfe\xff"
+        assert runner.get_frame_option(0, "bits_allocated") == 16
+
+        # Larger container than Bits Allocated
+        runner.set_source(np.asarray([[1, -2]], dtype="<i4"))
+        assert runner.get_frame(None) == b"\x01\x00\xfe\xff"
+        assert runner.get_frame_option(0, "bits_allocated") == 16
 
 
 class TestEncodeRunner_Encode:
@@ -1909,6 +1962,33 @@ class TestDatasetCompress:
         ds.compress(RLELossless, arr, encoding_plugin="pydicom")
         assert ds.PixelData is not None
         assert np.array_equal(arr, ds.pixel_array)
+
+    @pytest.mark.skipif(not HAVE_NP, reason="Numpy not available")
+    @pytest.mark.parametrize("uid", [RLELossless, DeflatedImageFrameCompression])
+    def test_round_trip_bits_stored_8_allocated_16(self, uid):
+        """Test a round-trip with 8 bits stored in a 16-bit container."""
+        ds = get_testdata_file("CT_small.dcm", read=True)
+        assert ds.BitsAllocated == 16
+        assert ds.PixelRepresentation == 1
+        # Signed values in the range [-128, 127]
+        ref = (ds.pixel_array % 256 - 128).astype("<i2")
+        assert (ref.min(), ref.max()) == (-128, 127)
+        ds.BitsStored = 8
+        ds.HighBit = 7
+
+        # Using the dataset's Pixel Data
+        ds.PixelData = ref.tobytes()
+        ds._pixel_array = None
+        ds.compress(uid, encoding_plugin="pydicom")
+        assert ds.file_meta.TransferSyntaxUID == uid
+        assert ds.BitsAllocated == 16
+        assert np.array_equal(ref, ds.pixel_array)
+
+        # Using an ndarray
+        ds.PixelData = None
+        ds._pixel_array = None
+        ds.compress(uid, ref, encoding_plugin="pydicom")
+        assert np.array_equal(ref, ds.pixel_array)
 
     @pytest.mark.skipif(not HAVE_NP, reason="Numpy not available")
     def test_overriding_kwargs_raises(self):

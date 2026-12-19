@@ -161,13 +161,14 @@ class EncodeRunner(RunnerBase):
         #   than is strictly needed: e.g. 32 bits allocated with 7 bits stored.
         #   However the encoders expect data to be sized appropriately
         #   for the sample precision, so we may need to downscale
-        if self.bits_stored <= 8:
+        precision = self._sample_precision
+        if precision <= 8:
             itemsize = 1
-        elif 8 < self.bits_stored <= 16:
+        elif 8 < precision <= 16:
             itemsize = 2
-        elif 16 < self.bits_stored <= 32:
+        elif 16 < precision <= 32:
             itemsize = 4
-        elif 32 < self.bits_stored <= 64:
+        elif 32 < precision <= 64:
             itemsize = 8
 
         if arr.dtype.itemsize != itemsize:
@@ -231,14 +232,15 @@ class EncodeRunner(RunnerBase):
         bytes_per_pixel = len(src) // expected_length
 
         # 1 byte/px actual
-        if self.bits_stored <= 8:
+        precision = self._sample_precision
+        if precision <= 8:
             # If not 1 byte/px then must be 2, 3, 4, 5, 6, 7 or 8
             #   but only the first byte is relevant
             self.set_frame_option(index, "bits_allocated", 8)
             return src if bytes_per_pixel == 1 else src[::bytes_per_pixel]
 
         # 2 bytes/px actual
-        if 8 < self.bits_stored <= 16:
+        if 8 < precision <= 16:
             self.set_frame_option(index, "bits_allocated", 16)
             if bytes_per_pixel == 2:
                 return src
@@ -251,7 +253,7 @@ class EncodeRunner(RunnerBase):
             return out
 
         # 3 or 4 bytes/px actual
-        if 16 < self.bits_stored <= 32:
+        if 16 < precision <= 32:
             self.set_frame_option(index, "bits_allocated", 32)
             if bytes_per_pixel == 4:
                 return src
@@ -290,6 +292,17 @@ class EncodeRunner(RunnerBase):
         # 7 bytes/px
         out[6::8] = src[6::bytes_per_pixel]
         return out
+
+    @property
+    def _sample_precision(self) -> int:
+        """Return the precision used to size the samples passed to the encoder."""
+        # RLE Lossless and Deflated Image Frame Compression encode the samples
+        #   as they are stored in the Bits Allocated container (PS3.5 Annex G.2
+        #   and Section 8.2.16) so the container must not be downscaled
+        if self.transfer_syntax in (RLELossless, DeflatedImageFrameCompression):
+            return self.bits_allocated
+
+        return self.bits_stored
 
     def set_encoders(self, encoders: dict[str, EncodeFunction]) -> None:
         """Set the encoders use for encoding compressed pixel data.
