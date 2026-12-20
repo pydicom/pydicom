@@ -405,6 +405,27 @@ def temporary_fs(ds):
     return t, dcmread(dst / "DICOMDIR")
 
 
+def test_dicomdir_cyclic_next_offset_top_level_raises(dicomdir):
+    """A looping top-level record chain raises instead of hanging (#2438)."""
+    # The first directory record is the root of the top-level sibling chain
+    root = dicomdir.DirectoryRecordSequence[0]
+    root["OffsetOfTheNextDirectoryRecord"].value = root.seq_item_tell
+    msg = "Cyclic OffsetOfTheNextDirectoryRecord in DICOMDIR"
+    with pytest.raises(ValueError, match=msg):
+        FileSet(dicomdir)
+
+
+def test_dicomdir_cyclic_next_offset_child_level_raises(dicomdir):
+    """A looping child record chain raises instead of hanging (#2438)."""
+    # The second record is the first child of the root record, reached through
+    # the child sibling chain rather than the top-level one
+    child = dicomdir.DirectoryRecordSequence[1]
+    child["OffsetOfTheNextDirectoryRecord"].value = child.seq_item_tell
+    msg = "Cyclic OffsetOfTheNextDirectoryRecord in DICOMDIR"
+    with pytest.raises(ValueError, match=msg):
+        FileSet(dicomdir)
+
+
 def test_is_conformant_file_id():
     """Test conformant and non-conformant File ID paths"""
     bad = [
