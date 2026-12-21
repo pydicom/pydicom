@@ -1468,14 +1468,14 @@ class Decoder(CoderBase):
         # Preallocate the output array, individual frames will be placed into it
         # The output dtype is based off the original input parameters
         number_of_frames = runner.number_of_frames
-        shape = (
-            number_of_frames,
-            runner.rows,
-            runner.columns,
-            runner.samples_per_pixel,
-        )
-        # squeeze() will reduce shape (1, R, C, 1) to (R, C)
-        arr = np.empty(shape, dtype=runner.pixel_dtype).squeeze()
+        # Only drop the frames axis for a single frame and the samples axis for
+        #   a single sample, a Rows or Columns of 1 must be kept
+        shape = [runner.rows, runner.columns]
+        if number_of_frames > 1:
+            shape.insert(0, number_of_frames)
+        if runner.samples_per_pixel > 1:
+            shape.append(runner.samples_per_pixel)
+        arr = np.empty(shape, dtype=runner.pixel_dtype)
 
         frame_generator = runner.iter_decode()
         for idx in range(number_of_frames):
