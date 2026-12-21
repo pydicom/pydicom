@@ -247,13 +247,17 @@ def apply_color_lut(
         raise ValueError("LUT data must be the same length")
 
     # IVs < `first_map` get set to first LUT entry (i.e. index 0)
-    clipped_iv = np.zeros(arr.shape, dtype=dtype)
+    # The index range is set by the number of LUT entries, not by the entry depth
+    clipped_iv = np.zeros(arr.shape, dtype=np.min_scalar_type(nr_entries - 1))
     # IVs >= `first_map` are mapped by the Palette Color LUTs
     # `first_map` may be negative, positive or 0
     mapped_pixels = arr >= first_map
-    clipped_iv[mapped_pixels] = arr[mapped_pixels] - np.int32(first_map)
-    # IVs > number of entries get set to last entry
-    np.clip(clipped_iv, 0, nr_entries - 1, out=clipped_iv)
+    # IVs > number of entries get set to last entry. Clip before narrowing
+    #   to the index dtype, otherwise `arr - first_map` may overflow and
+    #   wrap around rather than being clamped
+    clipped_iv[mapped_pixels] = np.clip(
+        arr[mapped_pixels].astype("int64") - first_map, 0, nr_entries - 1
+    )
 
     # Output array may be RGB or RGBA
     out = np.empty(list(arr.shape) + [len(luts)], dtype=dtype)
