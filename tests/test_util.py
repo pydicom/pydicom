@@ -3,6 +3,7 @@
 
 import copy
 from contextlib import contextmanager
+import gc
 from io import BytesIO
 import os
 
@@ -310,6 +311,52 @@ class TestCodify:
         codify_main(100, [filename])
         out, err = capsys.readouterr()
         assert ".VectorGridData = None" in out
+
+    def test_code_file_outfile(self, tmp_path, capsys):
+        """Test utils.codify.code_file writing to an output file"""
+        outfile = tmp_path / "out.py"
+        codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
+        assert "rtplan_from_codify.dcm" in outfile.read_text(encoding="utf-8")
+        out, err = capsys.readouterr()
+        assert f"Writing code to file '{outfile}'" in out
+
+    def test_code_file_outfile_kept_on_error(self, tmp_path):
+        """Test an existing output file is unchanged if codify fails"""
+        outfile = tmp_path / "keep.py"
+        outfile.write_text("keep me", encoding="utf-8")
+        args = ["pydicom::CT_small.dcm::PatientName", os.fspath(outfile)]
+        with pytest.raises(NotImplementedError):
+            codify_main(100, args)
+        assert outfile.read_text(encoding="utf-8") == "keep me"
+
+    @pytest.mark.parametrize("outfile", [[], ["-"]])
+    def test_code_file_stdout(self, outfile, tmp_path, capsys):
+        """Test utils.codify.code_file writing to stdout"""
+        with chdir(tmp_path):
+            codify_main(100, [get_testdata_file("rtplan.dcm"), *outfile])
+        out, err = capsys.readouterr()
+        assert "rtplan_from_codify.dcm" in out
+        assert "Writing code to file" not in out
+        assert list(tmp_path.iterdir()) == []
+
+    def test_code_file_bad_outfile(self, tmp_path):
+        """Test utils.codify.code_file with an output file that can't be opened"""
+        outfile = tmp_path / "missing" / "out.py"
+        with pytest.raises(SystemExit) as exc:
+            codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
+        assert f"can't open '{outfile}'" in str(exc.value.code)
+
+    def test_code_file_outfile_no_warnings(self, tmp_path, recwarn):
+        """Test writing to an output file doesn't leave it open or use FileType"""
+        outfile = tmp_path / "out.py"
+        # Ignore any unclosed files left over from other tests
+        gc.collect()
+        recwarn.clear()
+        codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
+        gc.collect()
+        categories = [w.category for w in recwarn]
+        assert ResourceWarning not in categories
+        assert PendingDeprecationWarning not in categories
 
 
 class TestDump:

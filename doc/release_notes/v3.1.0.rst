@@ -98,6 +98,8 @@ Fixes
 * Fixed :mod:`~pydicom.util.codify` failing or producing invalid code for multi-valued
   **AT** and **PN** elements, empty multi-valued elements and empty **AT** elements, and
   failing for empty binary elements when excluding large values.
+* Fixed ``pydicom codify`` emptying an existing output file when it fails, and not
+  closing the output file. The file is now only opened after the code is generated.
 * Fixed :func:`~pydicom.pixels.processing.apply_color_lut` raising
   :class:`AttributeError` for missing palette LUT data; a :class:`ValueError`
   naming the missing element(s) is raised instead (:issue:`2433`).

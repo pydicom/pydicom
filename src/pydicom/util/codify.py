@@ -444,12 +444,10 @@ def set_parser_arguments(
     parser.add_argument(
         "outfile",
         nargs="?",
-        type=argparse.FileType("w", encoding="UTF-8"),
         help=(
             "Filename to write Python code to, if not specified then code is "
             "written to stdout"
         ),
-        default=sys.stdout,
     )
     parser.add_argument(
         "-e",
@@ -504,13 +502,18 @@ def do_codify(args: argparse.Namespace) -> None:
     code_str += save_line
 
     # Write the code lines to specified file or to standard output
-    # For test_util, captured output .name throws error, ignore it:
+    if args.outfile is None or args.outfile == "-":
+        sys.stdout.write(code_str)
+        return
+
     try:
-        if args.outfile.name != "<stdout>":
-            print(f"Writing code to file '{args.outfile.name}'")
-    except AttributeError:
-        pass
-    args.outfile.write(code_str)
+        f = open(args.outfile, "w", encoding="utf-8")
+    except OSError as e:
+        sys.exit(f"error: can't open '{args.outfile}': {e}")
+
+    with f:
+        print(f"Writing code to file '{args.outfile}'")
+        f.write(code_str)
 
 
 def main(default_exclude_size: int, args: list[str] | None = None) -> None:
