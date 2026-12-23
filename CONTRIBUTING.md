@@ -212,7 +212,7 @@ following rules before submitting:
    [reproducible](https://stackoverflow.com/help/minimal-reproducible-example)
    code snippet or link to a [gist](https://gist.github.com). If an
    exception is raised, please provide the complete traceback. (use `%xmode`
-   in ipython to use the non-beautified version of the traceback)
+   in IPython to use the non-beautified version of the traceback)
 
 
 Documentation
