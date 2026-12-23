@@ -344,19 +344,18 @@ class TestCodify:
         outfile = tmp_path / "missing" / "out.py"
         with pytest.raises(SystemExit) as exc:
             codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
-        assert f"can't open '{outfile}'" in str(exc.value.code)
+        # A string exit code is printed to stderr and gives exit status 1
+        assert isinstance(exc.value.code, str)
+        assert exc.value.code.startswith(f"error: can't open '{outfile}'")
+        assert not outfile.parent.exists()
 
     def test_code_file_outfile_no_warnings(self, tmp_path, recwarn):
         """Test writing to an output file doesn't leave it open or use FileType"""
         outfile = tmp_path / "out.py"
-        # Ignore any unclosed files left over from other tests
-        gc.collect()
-        recwarn.clear()
         codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
         gc.collect()
-        categories = [w.category for w in recwarn]
-        assert ResourceWarning not in categories
-        assert PendingDeprecationWarning not in categories
+        messages = [str(w.message) for w in recwarn]
+        assert not [m for m in messages if outfile.name in m or "FileType" in m]
 
 
 class TestDump:

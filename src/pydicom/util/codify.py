@@ -512,8 +512,9 @@ def do_codify(args: argparse.Namespace) -> None:
         sys.exit(f"error: can't open '{args.outfile}': {e}")
 
     with f:
-        print(f"Writing code to file '{args.outfile}'")
         f.write(code_str)
+
+    print(f"Writing code to file '{args.outfile}'")
 
 
 def main(default_exclude_size: int, args: list[str] | None = None) -> None:
