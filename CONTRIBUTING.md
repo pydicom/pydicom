@@ -202,7 +202,7 @@ following rules before submitting:
 -  Please include your operating system type and version number, as well
    as your Python and pydicom versions.
 
-   Please use the `pydicom_env_info` module to gather this information :
+   Please use the `pydicom_env_info` module to gather this information:
 
    ```bash
    $ python -m pydicom.env_info
@@ -212,7 +212,7 @@ following rules before submitting:
    [reproducible](https://stackoverflow.com/help/minimal-reproducible-example)
    code snippet or link to a [gist](https://gist.github.com). If an
    exception is raised, please provide the complete traceback. (use `%xmode`
-   in ipython to use the non beautified version of the trackeback)
+   in ipython to use the non-beautified version of the traceback)
 
 
 Documentation
