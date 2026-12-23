@@ -32,7 +32,7 @@ Installing on conda:
 Compression of *Pixel Data*
 ===========================
 
-*pydicom* can perform dataset compression for the the following transfer syntaxes:
+*pydicom* can perform dataset compression for the following transfer syntaxes:
 
 * *JPEG-LS Lossless* and *JPEG-LS Near-lossless* compression with `pyjpegls
   <https://github.com/pydicom/pyjpegls>`_.
