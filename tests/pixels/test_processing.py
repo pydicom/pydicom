@@ -891,6 +891,27 @@ class TestApplyColorLUT:
         uid = apply_color_lut(arr, palette="1.2.840.10008.1.5.2")
         assert np.array_equal(uid, rgb)
 
+    @pytest.mark.usefixtures("disable_value_validation")
+    @pytest.mark.parametrize(
+        "name, uid",
+        [
+            ("HOT_IRON", "1.2.840.10008.1.5.1"),
+            ("PET", "1.2.840.10008.1.5.2"),
+            ("HOT_METAL_BLUE", "1.2.840.10008.1.5.3"),
+            ("PET_20_STEP", "1.2.840.10008.1.5.4"),
+            ("SPRING", "1.2.840.10008.1.5.5"),
+            ("SUMMER", "1.2.840.10008.1.5.6"),
+            ("FALL", "1.2.840.10008.1.5.7"),
+            ("WINTER", "1.2.840.10008.1.5.8"),
+        ],
+    )
+    def test_well_known_palette_names_match_uids(self, name, uid):
+        """Test all well-known palette names map to their PS3.6 Table B-1 UID."""
+        arr = np.arange(256, dtype=np.uint8).reshape(16, 16)
+        by_name = apply_color_lut(arr, palette=name)
+        by_uid = apply_color_lut(arr, palette=uid)
+        assert np.array_equal(by_name, by_uid)
+
     def test_first_map_positive(self):
         """Test a positive first mapping value."""
         ds = dcmread(PAL_08_200_0_16_1F, force=True)
