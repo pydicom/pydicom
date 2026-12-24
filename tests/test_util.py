@@ -3,6 +3,7 @@
 
 import copy
 from contextlib import contextmanager
+import gc
 from io import BytesIO
 import os
 
@@ -310,6 +311,51 @@ class TestCodify:
         codify_main(100, [filename])
         out, err = capsys.readouterr()
         assert ".VectorGridData = None" in out
+
+    def test_code_file_outfile(self, tmp_path, capsys):
+        """Test utils.codify.code_file writing to an output file"""
+        outfile = tmp_path / "out.py"
+        codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
+        assert "rtplan_from_codify.dcm" in outfile.read_text(encoding="utf-8")
+        out, err = capsys.readouterr()
+        assert f"Writing code to file '{outfile}'" in out
+
+    def test_code_file_outfile_kept_on_error(self, tmp_path):
+        """Test an existing output file is unchanged if codify fails"""
+        outfile = tmp_path / "keep.py"
+        outfile.write_text("keep me", encoding="utf-8")
+        args = ["pydicom::CT_small.dcm::PatientName", os.fspath(outfile)]
+        with pytest.raises(NotImplementedError):
+            codify_main(100, args)
+        assert outfile.read_text(encoding="utf-8") == "keep me"
+
+    @pytest.mark.parametrize("outfile", [[], ["-"]])
+    def test_code_file_stdout(self, outfile, tmp_path, capsys):
+        """Test utils.codify.code_file writing to stdout"""
+        with chdir(tmp_path):
+            codify_main(100, [get_testdata_file("rtplan.dcm"), *outfile])
+        out, err = capsys.readouterr()
+        assert "rtplan_from_codify.dcm" in out
+        assert "Writing code to file" not in out
+        assert list(tmp_path.iterdir()) == []
+
+    def test_code_file_bad_outfile(self, tmp_path):
+        """Test utils.codify.code_file with an output file that can't be opened"""
+        outfile = tmp_path / "missing" / "out.py"
+        with pytest.raises(SystemExit) as exc:
+            codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
+        # A string exit code is printed to stderr and gives exit status 1
+        assert isinstance(exc.value.code, str)
+        assert exc.value.code.startswith(f"error: can't open '{outfile}'")
+        assert not outfile.parent.exists()
+
+    def test_code_file_outfile_no_warnings(self, tmp_path, recwarn):
+        """Test writing to an output file doesn't leave it open or use FileType"""
+        outfile = tmp_path / "out.py"
+        codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
+        gc.collect()
+        messages = [str(w.message) for w in recwarn]
+        assert not [m for m in messages if outfile.name in m or "FileType" in m]
 
 
 class TestDump:
