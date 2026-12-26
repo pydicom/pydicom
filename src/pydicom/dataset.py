@@ -3243,6 +3243,7 @@ class Dataset:  # noqa: PLW1641
                     json_dataset[json_key] = data_element.to_json_dict(
                         bulk_data_element_handler=bulk_data_element_handler,
                         bulk_data_threshold=bulk_data_threshold,
+                        suppress_invalid_tags=suppress_invalid_tags,
                     )
                 except Exception as exc:
                     if not suppress_invalid_tags:

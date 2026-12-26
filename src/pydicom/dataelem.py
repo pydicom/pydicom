@@ -330,6 +330,7 @@ class DataElement:  # noqa: PLW1641
         self,
         bulk_data_element_handler: Callable[["DataElement"], str] | None,
         bulk_data_threshold: int,
+        suppress_invalid_tags: bool = False,
     ) -> dict[str, Any]:
         """Return a dictionary representation of the :class:`DataElement`
         conforming to the DICOM JSON Model as described in the DICOM
@@ -346,6 +347,10 @@ class DataElement:  # noqa: PLW1641
             Size of base64 encoded data element above which a value will be
             provided in form of a "BulkDataURI" rather than "InlineBinary".
             Ignored if no `bulk_data_element_handler` is given.
+        suppress_invalid_tags : bool, optional
+            Flag to specify if errors while serializing tags in sequence items
+            should be logged and the tag dropped or if the error should be
+            bubbled up.
 
         Returns
         -------
@@ -380,10 +385,10 @@ class DataElement:  # noqa: PLW1641
             if not self.is_empty:
                 # recursive call to get sequence item JSON dicts
                 json_element["Value"] = [
-                    ds.to_json(
+                    ds.to_json_dict(
                         bulk_data_element_handler=bulk_data_element_handler,
                         bulk_data_threshold=bulk_data_threshold,
-                        dump_handler=lambda d: d,
+                        suppress_invalid_tags=suppress_invalid_tags,
                     )
                     for ds in self.value
                 ]
