@@ -2727,6 +2727,15 @@ class TestFileMeta:
         else:
             # shallow copy
             assert id(ds_copy.BeamSequence[0]) == id(ds.BeamSequence[0])
+            # but the element mapping itself is copied, so replacing,
+            # adding or deleting elements on the copy must not leak
+            # into the original
+            ds_copy.PatientName = "Smith^Jane"
+            ds_copy.PatientID = "123"
+            del ds_copy.BeamSequence
+            assert ds.PatientName == "John^Doe"
+            assert "PatientID" not in ds
+            assert "BeamSequence" in ds
         assert ds_copy.original_encoding == (True, True)
         assert ds_copy.original_character_set == "utf-8"
 
