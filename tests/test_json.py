@@ -314,14 +314,24 @@ class TestDataSetToJson:
 
         assert "00100010" not in ds_json
 
-    def test_suppress_invalid_tags_with_failed_dataelement(self, caplog):
-        """Test tags that raise exceptions don't if suppress_invalid_tags True."""
+    @staticmethod
+    def dataset_with_invalid_element(depth):
+        """Return a dataset with an invalid element `depth` sequences deep."""
         ds = Dataset()
+        ds.PatientID = "ID1"
         # we have to add a RawDataElement as creating a DataElement would
         # already raise an exception
         ds[0x00082128] = RawDataElement(
             Tag(0x00082128), "IS", 4, b"5.25", 0, True, True
         )
+        for _ in range(depth):
+            item, ds = ds, Dataset()
+            ds.ReferencedStudySequence = [item]
+        return ds
+
+    def test_suppress_invalid_tags_with_failed_dataelement(self, caplog):
+        """Test tags that raise exceptions don't if suppress_invalid_tags True."""
+        ds = self.dataset_with_invalid_element(0)
 
         with caplog.at_level(logging.WARNING, logger="pydicom"):
             ds_json = ds.to_json_dict(suppress_invalid_tags=True)
@@ -330,6 +340,28 @@ class TestDataSetToJson:
         assert (
             "Error while processing tag 00082128: Invalid value for VR IS: '5.25'"
         ) in caplog.text
+
+    @pytest.mark.parametrize("depth", [1, 2])
+    def test_suppress_invalid_tags_in_sequence_item(self, depth, caplog):
+        """Test only the invalid tag is dropped from a sequence item."""
+        ds = self.dataset_with_invalid_element(depth)
+
+        with caplog.at_level(logging.WARNING, logger="pydicom"):
+            ds_json = ds.to_json_dict(suppress_invalid_tags=True)
+
+        for _ in range(depth):
+            ds_json = ds_json["00081110"]["Value"][0]
+        assert ds_json == {"00100020": {"vr": "LO", "Value": ["ID1"]}}
+        assert (
+            "Error while processing tag 00082128: Invalid value for VR IS: '5.25'"
+        ) in caplog.text
+
+    def test_invalid_tag_in_sequence_item_raises(self, enforce_valid_values):
+        """Test an invalid tag in a sequence item raises if not suppressed."""
+        ds = self.dataset_with_invalid_element(1)
+
+        with pytest.raises(ValueError, match="Invalid value for VR IS: '5.25'"):
+            ds.to_json_dict(suppress_invalid_tags=False)
 
 
 class TestEmptyJsonValues:
