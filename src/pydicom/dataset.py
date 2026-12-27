@@ -640,7 +640,7 @@ class Dataset:  # noqa: PLW1641
 
         def __copy__(self) -> "Dataset":
             """Return a shallow copy of the dataset.
-    
+
             The element mapping and the elements themselves are copied, so
             adding, replacing or deleting elements on the copy, or assigning
             a new value to an element of the copy, does not affect the
