@@ -659,7 +659,7 @@ class Dataset:  # noqa: PLW1641
                 )
                 for key, block in self._private_blocks.items()
             }
-                return result
+            return result
 
     def copy(self) -> "Dataset":
         """Return a shallow copy of the dataset."""
