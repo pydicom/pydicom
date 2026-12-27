@@ -650,7 +650,7 @@ class Dataset:  # noqa: PLW1641
             cls = self.__class__
             result: "Dataset" = cls.__new__(cls)
             result.__dict__.update(self.__dict__)
-            result._dict =  cast("MutableMapping[BaseTag, _DatasetValue]",  {tag: copy.copy(elem) for tag, elem in self._dict.items())
+            result._dict =  cast("MutableMapping[BaseTag, _DatasetValue]",  {tag: copy.copy(elem) for tag, elem in self._dict.items()})
             result._private_blocks = {
                 key: PrivateBlock(
                     (block.group, block.private_creator),
