@@ -638,7 +638,7 @@ class Dataset:  # noqa: PLW1641
 
         self.walk(decode_callback, recursive=False)
 
-        def __copy__(self) -> "Dataset":
+        def __copy__(self: "Dataset") -> "Dataset":
             """Return a shallow copy of the dataset.
 
             The element mapping and the elements themselves are copied, so
