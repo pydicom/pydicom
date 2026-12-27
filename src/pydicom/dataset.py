@@ -1477,7 +1477,7 @@ class Dataset:  # noqa: PLW1641
         Parameters
         ----------
         is_implicit_vr : bool | None
-            The the original VR encoding of the dataset, ``True`` for implicit
+            The original VR encoding of the dataset, ``True`` for implicit
             VR, ``False`` for explicit VR or ``None`` to reset.
         is_little_endian : bool | None
             Set the original endianness of the dataset, ``True`` for little
