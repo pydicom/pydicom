@@ -638,31 +638,31 @@ class Dataset:  # noqa: PLW1641
 
         self.walk(decode_callback, recursive=False)
 
-        def __copy__(self: "Dataset") -> "Dataset":
-            """Return a shallow copy of the dataset.
+    def __copy__(self: "Dataset") -> "Dataset":
+        """Return a shallow copy of the dataset.
 
-            The element mapping and the elements themselves are copied, so
-            adding, replacing or deleting elements on the copy, or assigning
-            a new value to an element of the copy, does not affect the
-            original. The element values are shared, as expected for a
-            shallow copy.
-            """
-            cls = self.__class__
-            result: Dataset = cls.__new__(cls)
-            result.__dict__.update(self.__dict__)
-            result._dict = cast(
-                "MutableMapping[BaseTag, _DatasetValue]",
-                {tag: copy.copy(elem) for tag, elem in self._dict.items()},
+        The element mapping and the elements themselves are copied, so
+        adding, replacing or deleting elements on the copy, or assigning
+        a new value to an element of the copy, does not affect the
+        original. The element values are shared, as expected for a
+        shallow copy.
+        """
+        cls = self.__class__
+        result: Dataset = cls.__new__(cls)
+        result.__dict__.update(self.__dict__)
+        result._dict = cast(
+            "MutableMapping[BaseTag, _DatasetValue]",
+            {tag: copy.copy(elem) for tag, elem in self._dict.items()},
+        )
+        result._private_blocks = {
+            key: PrivateBlock(
+                (block.group, block.private_creator),
+                result,
+                block.block_start >> 8,
             )
-            result._private_blocks = {
-                key: PrivateBlock(
-                    (block.group, block.private_creator),
-                    result,
-                    block.block_start >> 8,
-                )
-                for key, block in self._private_blocks.items()
-            }
-            return result
+            for key, block in self._private_blocks.items()
+        }
+        return result
 
     def copy(self) -> "Dataset":
         """Return a shallow copy of the dataset."""
