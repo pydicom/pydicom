@@ -710,11 +710,11 @@ def write_data_element(
                 "see pydicom.encaps.encapsulate() for more information"
             )
 
-    value_length = (
-        buffer.tell()
-        if not elem.is_buffered
-        else buffer_remaining(cast(BufferedIOBase, elem.value))
-    )
+    if elem.is_buffered:
+        value_length = buffer_remaining(cast(BufferedIOBase, elem.value))
+        value_length += value_length % 2
+    else:
+        value_length = buffer.tell()
 
     if (
         not fp.is_implicit_VR

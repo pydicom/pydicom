@@ -3393,6 +3393,97 @@ class TestWritingBufferedPixelData:
             with pytest.raises(ValueError, match=msg):
                 ds.save_as(f, little_endian=True, implicit_vr=True)
 
+    @pytest.mark.parametrize("vr", sorted(BUFFERABLE_VRS - {VR.OB_OW}))
+    @pytest.mark.parametrize(
+        "transfer_syntax", (ExplicitVRLittleEndian, ExplicitVRBigEndian)
+    )
+    def test_writing_buffered_odd_length_explicit_vr(self, vr, transfer_syntax):
+        data = b"\x01\x02\x03"
+
+        fp = BytesIO()
+        ds = Dataset()
+        ds.preamble = b"\x00" * 128
+        ds.file_meta = FileMetaDataset()
+        ds.file_meta.TransferSyntaxUID = transfer_syntax
+        ds.add_new(0x00091010, vr, data)
+        ds.PatientName = "Doe^Jane"
+        ds.save_as(fp, enforce_file_format=False)
+
+        fp_buffered = BytesIO()
+        ds_buffered = Dataset()
+        ds_buffered.preamble = b"\x00" * 128
+        ds_buffered.file_meta = FileMetaDataset()
+        ds_buffered.file_meta.TransferSyntaxUID = transfer_syntax
+        ds_buffered.add_new(0x00091010, vr, BytesIO(data))
+        ds_buffered.PatientName = "Doe^Jane"
+        ds_buffered.save_as(fp_buffered, enforce_file_format=False)
+
+        assert fp_buffered.getvalue() == fp.getvalue()
+
+        fp_buffered.seek(0)
+        ds_read = dcmread(fp_buffered, force=True)
+        assert ds_read[0x00091010].value == b"\x01\x02\x03\x00"
+        assert ds_read.PatientName == "Doe^Jane"
+
+    @pytest.mark.parametrize("vr", sorted(BUFFERABLE_VRS))
+    def test_writing_buffered_odd_length_implicit_vr(self, vr):
+        data = b"\x01\x02\x03"
+
+        fp = BytesIO()
+        ds = Dataset()
+        ds.add_new(0x00091010, vr, data)
+        ds.PatientName = "Doe^Jane"
+        ds.save_as(fp, implicit_vr=True, little_endian=True)
+
+        fp_buffered = BytesIO()
+        ds_buffered = Dataset()
+        ds_buffered.add_new(0x00091010, vr, BytesIO(data))
+        ds_buffered.PatientName = "Doe^Jane"
+        ds_buffered.save_as(fp_buffered, implicit_vr=True, little_endian=True)
+
+        assert fp_buffered.getvalue() == fp.getvalue()
+
+        fp_buffered.seek(0)
+        ds_read = dcmread(fp_buffered, force=True)
+        assert ds_read[0x00091010].value == b"\x01\x02\x03\x00"
+        assert ds_read.PatientName == "Doe^Jane"
+
+    @pytest.mark.parametrize(
+        "raw, offset, expected_length, expected_value",
+        (
+            (b"\x00\x01\x02\x03", 1, 4, b"\x01\x02\x03\x00"),
+            (b"\x00\x01\x02", 1, 2, b"\x01\x02"),
+            (b"\x00\x01\x02", 3, 0, None),
+            (b"", 0, 0, None),
+        ),
+    )
+    def test_writing_buffered_offset_and_empty(
+        self, raw, offset, expected_length, expected_value
+    ):
+        buf = BytesIO(raw)
+        buf.seek(offset)
+
+        fp = BytesIO()
+        ds = Dataset()
+        ds.add_new(0x00091010, "OB", raw[offset:])
+        ds.PatientName = "Doe^Jane"
+        ds.save_as(fp, implicit_vr=False, little_endian=True)
+
+        fp_buffered = BytesIO()
+        ds_buffered = Dataset()
+        ds_buffered.add_new(0x00091010, "OB", buf)
+        ds_buffered.PatientName = "Doe^Jane"
+        ds_buffered.save_as(fp_buffered, implicit_vr=False, little_endian=True)
+
+        assert buf.tell() == offset
+        assert fp_buffered.getvalue() == fp.getvalue()
+        assert unpack("<L", fp_buffered.getvalue()[8:12])[0] == expected_length
+
+        fp_buffered.seek(0)
+        ds_read = dcmread(fp_buffered, force=True)
+        assert ds_read[0x00091010].value == expected_value
+        assert ds_read.PatientName == "Doe^Jane"
+
 
 @pytest.fixture
 def use_future():
