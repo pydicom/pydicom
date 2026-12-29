@@ -104,6 +104,8 @@ Fixes
 * Fixed :meth:`Dataset.to_json() <pydicom.dataset.Dataset.to_json>` adding an empty
   ``"Value"`` array for empty sequences, which should have no ``"Value"`` as per
   :dcm:`Part 18, Annex F.2.5 <part18/sect_F.2.5.html>`.
+* Fixed :func:`~pydicom.filewriter.write_data_element` writing an odd *Value Length*
+  for odd-length buffered elements, one byte short of the padded value (:issue:`2470`).
 
 
 Enhancements
