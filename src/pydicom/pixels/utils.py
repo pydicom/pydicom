@@ -238,7 +238,7 @@ def as_pixel_options(ds: "Dataset", **kwargs: Any) -> dict[str, Any]:
     opts["number_of_frames"] = nr_frames
 
     # Extended Offset Table
-    if 0x7FE00001 in ds._dict and 0x7FE00001 in ds._dict:
+    if 0x7FE00001 in ds._dict and 0x7FE00002 in ds._dict:
         opts["extended_offsets"] = (
             ds.ExtendedOffsetTable,
             ds.ExtendedOffsetTableLengths,
