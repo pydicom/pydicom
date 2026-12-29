@@ -106,7 +106,8 @@ Fixes
   :dcm:`Part 18, Annex F.2.5 <part18/sect_F.2.5.html>`.
 * Fixed ``pydicom codify`` emptying an existing output file when it fails, and not
   closing the output file. The file is now only opened after the code is generated,
-  and a path that can't be opened gives a one-line error with exit status 1.
+  and a path that can't be opened gives a one-line error with exit status 1
+  (:pr:`2461`).
 
 
 Enhancements

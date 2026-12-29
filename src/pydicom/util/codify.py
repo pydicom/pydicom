@@ -445,8 +445,8 @@ def set_parser_arguments(
         "outfile",
         nargs="?",
         help=(
-            "Filename to write Python code to, if not specified then code is "
-            "written to stdout"
+            "Filename to write Python code to, if not specified or set to '-' "
+            "then code is written to stdout"
         ),
     )
     parser.add_argument(

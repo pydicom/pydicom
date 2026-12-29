@@ -65,8 +65,8 @@ was specified. To see the available command options, use the ``help`` command:
                         within the file. Examples: path/to/your_file.dcm, your_file.dcm::StudyDate,
                         your_file.dcm::(0001,0001), pydicom::rtplan.dcm::BeamSequence[0],
                         yourplan.dcm::BeamSequence[0].BeamNumber, pydicom::rtplan.dcm::(300A,00B0)[0].(300A,00B6)
-    outfile               Filename to write python code to. If not specified, code is written to
-                            stdout
+    outfile               Filename to write Python code to, if not specified or set to '-'
+                            then code is written to stdout
 
     optional arguments:
     -h, --help            show this help message and exit
