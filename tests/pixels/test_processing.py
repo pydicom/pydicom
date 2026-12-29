@@ -615,6 +615,26 @@ class TestApplyColorLUT:
         with pytest.raises(ValueError, match=msg):
             apply_color_lut(ds.pixel_array, palette="1.2.840.10008.1.1")
 
+    @pytest.mark.parametrize(
+        "name, uid",
+        [
+            ("HOT_IRON", "1.2.840.10008.1.5.1"),
+            ("PET", "1.2.840.10008.1.5.2"),
+            ("HOT_METAL_BLUE", "1.2.840.10008.1.5.3"),
+            ("PET_20_STEP", "1.2.840.10008.1.5.4"),
+            ("SPRING", "1.2.840.10008.1.5.5"),
+            ("SUMMER", "1.2.840.10008.1.5.6"),
+            ("FALL", "1.2.840.10008.1.5.7"),
+            ("WINTER", "1.2.840.10008.1.5.8"),
+        ],
+    )
+    def test_palette_name_matches_uid(self, name, uid):
+        """Test a palette given by name gives the same colors as by UID."""
+        arr = np.array([[0, 128, 255]], dtype="uint8")
+        by_name = apply_color_lut(arr, palette=name)
+        by_uid = apply_color_lut(arr, palette=uid)
+        assert np.array_equal(by_name, by_uid)
+
     def test_palette_unavailable_raises(self, disable_value_validation):
         """Test using a missing `palette` raise an exception."""
         os.rename(self.o_palette, self.n_palette)
