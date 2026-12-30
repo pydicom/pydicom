@@ -11,9 +11,7 @@ keywords:
   - python
   - medical
   - imaging
-license:
-  - MIT
-  - BSD-3-Clause
+license: MIT
 version: "3.0.2"
 date-released: "2026-03-19"
 doi: "10.5281/zenodo.1291985"
