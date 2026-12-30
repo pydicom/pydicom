@@ -104,7 +104,10 @@ Fixes
 * Fixed :meth:`Dataset.to_json() <pydicom.dataset.Dataset.to_json>` adding an empty
   ``"Value"`` array for empty sequences, which should have no ``"Value"`` as per
   :dcm:`Part 18, Annex F.2.5 <part18/sect_F.2.5.html>`.
-
+* A **SQ** element whose value can't be parsed is now converted to **UN** with a
+  warning, or raises on each access if :attr:`~pydicom.config.settings.reading_validation_mode`
+  is ``RAISE``. Previously it was kept as **SQ** with text items after the first
+  access raised (:issue:`2425`).
 
 Enhancements
 ------------
