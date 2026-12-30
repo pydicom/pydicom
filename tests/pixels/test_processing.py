@@ -891,26 +891,19 @@ class TestApplyColorLUT:
         uid = apply_color_lut(arr, palette="1.2.840.10008.1.5.2")
         assert np.array_equal(uid, rgb)
 
-    @pytest.mark.usefixtures("disable_value_validation")
-    @pytest.mark.parametrize(
-        "name, uid",
-        [
-            ("HOT_IRON", "1.2.840.10008.1.5.1"),
-            ("PET", "1.2.840.10008.1.5.2"),
-            ("HOT_METAL_BLUE", "1.2.840.10008.1.5.3"),
-            ("PET_20_STEP", "1.2.840.10008.1.5.4"),
-            ("SPRING", "1.2.840.10008.1.5.5"),
-            ("SUMMER", "1.2.840.10008.1.5.6"),
-            ("FALL", "1.2.840.10008.1.5.7"),
-            ("WINTER", "1.2.840.10008.1.5.8"),
-        ],
-    )
-    def test_well_known_palette_names_match_uids(self, name, uid):
-        """Test all well-known palette names map to their PS3.6 Table B-1 UID."""
+    def test_well_known_palette_names_and_uids(self, disable_value_validation):
+        """Test all well-known palette names and UIDs match their palette datasets."""
         arr = np.arange(256, dtype=np.uint8).reshape(16, 16)
-        by_name = apply_color_lut(arr, palette=name)
-        by_uid = apply_color_lut(arr, palette=uid)
-        assert np.array_equal(by_name, by_uid)
+        paths = get_palette_files("*.dcm")
+        assert len(paths) == 8
+        for path in paths:
+            palette_ds = dcmread(path)
+            expected = apply_color_lut(arr, ds=palette_ds)
+            name = palette_ds.ContentLabel.removesuffix(" LUT")
+            assert np.array_equal(apply_color_lut(arr, palette=name), expected)
+            assert np.array_equal(
+                apply_color_lut(arr, palette=palette_ds.SOPInstanceUID), expected
+            )
 
     def test_first_map_positive(self):
         """Test a positive first mapping value."""
