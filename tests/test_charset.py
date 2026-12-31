@@ -632,9 +632,12 @@ def test_iso_ir_58_gb2312_escape_sequence():
     ds.SpecificCharacterSet = ["", "ISO 2022 IR 58"]
     ds.PatientName = "Zhang^XiaoDong=\u5f20^\u5c0f\u4e1c="
     ds.StudyDescription = "\u80f8\u90e8"
+    # PS3.5 Annex K.3-1, every line needs its own escape sequence
+    ds.PatientComments = "1.第一行文字。\r\n2.第二行文字。\r\n3.第三行文字。\r\n"
     bio = BytesIO()
     ds.save_as(bio, implicit_vr=False, little_endian=True)
     bio.seek(0)
     ds_out = dcmread(bio, force=True)
     assert str(ds_out.PatientName) == "Zhang^XiaoDong=\u5f20^\u5c0f\u4e1c"
     assert ds_out.StudyDescription == "\u80f8\u90e8"
+    assert ds_out.PatientComments == ds.PatientComments
