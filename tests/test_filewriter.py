@@ -1911,6 +1911,112 @@ class TestDCMWrite:
             assert dcmread(p).PatientName == patient_name
 
 
+class TestWriteExistingFile:
+    """Tests for writing to a path that already has a file."""
+
+    def setup_method(self):
+        self.src = Path(get_testdata_file("CT_small.dcm")).read_bytes()
+
+    def copy(self, tmp_path):
+        path = tmp_path / "ct.dcm"
+        path.write_bytes(self.src)
+        return path
+
+    @pytest.mark.parametrize("name", ["CT_small.dcm", "image_dfl.dcm"])
+    def test_failure_keeps_file(self, name, tmp_path):
+        """Test the file is unchanged if an element can't be written"""
+        path = tmp_path / name
+        path.write_bytes(Path(get_testdata_file(name)).read_bytes())
+        original = path.read_bytes()
+
+        ds = dcmread(path)
+        ds.add_new(0x00280106, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(path)
+
+        assert path.read_bytes() == original
+        assert [p.name for p in tmp_path.iterdir()] == [name]
+
+    def test_failure_new_file(self, tmp_path):
+        """Test an incomplete new file is removed"""
+        ds = dcmread(get_testdata_file("CT_small.dcm"))
+        ds.add_new(0x00280106, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(tmp_path / "new.dcm")
+
+        assert list(tmp_path.iterdir()) == []
+
+    def test_deferred(self, tmp_path):
+        """Test writing to the file that deferred values are read from"""
+        path = self.copy(tmp_path)
+        ds = dcmread(path, defer_size=1024)
+        ds.PatientName = "New"
+        ds.save_as(path)
+
+        # "CompressedSamples^CT1" uses 22 bytes and "New" uses 4
+        assert len(self.src) == 39206
+        assert path.stat().st_size == 39206 - 22 + 4
+        ds = dcmread(path)
+        assert ds.PatientName == "New"
+        assert ds.PixelData == dcmread(BytesIO(self.src)).PixelData
+
+    def test_deferred_failure(self, tmp_path):
+        """Test the file is unchanged with deferred values and an invalid value"""
+        path = self.copy(tmp_path)
+        ds = dcmread(path, defer_size=1024)
+        # Written after the deferred pixel data
+        ds.private_block(0x7FE1, "TEST", create=True).add_new(0x01, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(path)
+
+        assert path.read_bytes() == self.src
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX links and modes")
+    def test_links_and_mode(self, tmp_path):
+        """Test symbolic links, hard links and the file mode are kept"""
+        path = self.copy(tmp_path)
+        path.chmod(0o640)
+        symlink = tmp_path / "symlink.dcm"
+        symlink.symlink_to(path)
+
+        ds = dcmread(path)
+        ds.PatientName = "First"
+        ds.save_as(symlink)
+        assert symlink.is_symlink()
+        assert path.stat().st_mode & 0o777 == 0o640
+        assert dcmread(path).PatientName == "First"
+
+        hardlink = tmp_path / "hardlink.dcm"
+        os.link(path, hardlink)
+        ds.PatientName = "Second"
+        ds.save_as(path)
+        assert dcmread(hardlink).PatientName == "Second"
+
+    @pytest.mark.skipif(
+        platform.system() == "Windows" or getattr(os, "getuid", lambda: 0)() == 0,
+        reason="Permissions don't apply",
+    )
+    def test_permissions(self, tmp_path):
+        """Test a file in a read-only directory, and a read-only file"""
+        path = self.copy(tmp_path)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        tmp_path.chmod(0o555)
+        try:
+            ds.save_as(path)
+        finally:
+            tmp_path.chmod(0o755)
+
+        assert dcmread(path).PatientName == "New"
+
+        path.write_bytes(self.src)
+        path.chmod(0o444)
+        with pytest.raises(PermissionError):
+            ds.save_as(path)
+
+        assert path.read_bytes() == self.src
+
+
 class TestDCMWrite_EnforceFileFormat:
     """Tests for dcmwrite(enforce_file_format=True)"""
 
