@@ -5,7 +5,10 @@ from collections.abc import Sequence, MutableSequence, Iterable, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from copy import deepcopy
 from io import BufferedIOBase
+import os
+import shutil
 from struct import pack
+from tempfile import TemporaryFile, mkstemp
 from typing import BinaryIO, Any, cast
 from collections.abc import Callable
 import zlib
@@ -19,7 +22,13 @@ from pydicom.dataelem import (
 )
 from pydicom.dataset import Dataset, validate_file_meta, FileMetaDataset
 from pydicom.errors import BytesLengthException
-from pydicom.filebase import DicomFile, DicomBytesIO, DicomIO, WriteableBuffer
+from pydicom.filebase import (
+    DicomFile,
+    DicomFileLike,
+    DicomBytesIO,
+    DicomIO,
+    WriteableBuffer,
+)
 from pydicom.fileutil import (
     path_from_pathlike,
     PathType,
@@ -1132,14 +1141,69 @@ def _determine_encoding(
     return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
 
 
+def _make_sibling(path: str) -> str | None:
+    """Return the path to a new file that can replace the one at `path`.
+
+    Returns ``None`` if a replacement would change more than the file's content, or
+    if it can't be created.
+    """
+    info = os.stat(path)
+    if info.st_nlink > 1 or (hasattr(os, "getuid") and info.st_uid != os.getuid()):
+        # The file's other hard links would keep the old content, or its owner
+        #   would change
+        return None
+
+    try:
+        fd, sibling = mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    except OSError:
+        return None
+
+    os.close(fd)
+    shutil.copymode(path, sibling)
+
+    return sibling
+
+
 @contextmanager
 def _open_target(path: str, overwrite: bool) -> Iterator[DicomIO]:
-    """Yield the opened file at `path` and close it afterwards."""
-    fp = DicomFile(path, "wb" if overwrite else "xb")
+    """Yield a file-like to encode to, and move its content to `path` on success.
+
+    An existing file is unchanged until the encoding is complete, because it may be
+    the source of deferred values.
+    """
+    if overwrite and os.path.isfile(path):
+        path = os.path.realpath(path)
+        with open(path, "r+b"):
+            pass  # Raises if the file is read-only
+
+        incomplete = _make_sibling(path)
+        if incomplete is None:
+            with TemporaryFile() as src:
+                yield DicomFileLike(src)
+                src.seek(0)
+                with open(path, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+
+            return
+
+        fp = DicomFile(incomplete, "wb")
+    else:
+        incomplete = None if os.path.exists(path) else path
+        fp = DicomFile(path, "wb" if overwrite else "xb")
+
     try:
-        yield fp
-    finally:
-        fp.close()
+        try:
+            yield fp
+        finally:
+            fp.close()
+
+        if incomplete and incomplete != path:
+            os.replace(incomplete, path)
+    except BaseException:
+        if incomplete:
+            os.remove(incomplete)
+
+        raise
 
 
 def dcmwrite(
@@ -1291,7 +1355,8 @@ def dcmwrite(
     overwrite : bool, optional
         If ``False`` and `filename` is a :class:`str` or PathLike, then raise a
         :class:`FileExistsError` if a file already exists with the given filename
-        (default ``True``).
+        (default ``True``). An existing file is only changed once `dataset` has been
+        encoded successfully.
 
     Raises
     ------
