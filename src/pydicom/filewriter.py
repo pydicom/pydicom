@@ -1,11 +1,15 @@
 # Copyright 2008-2021 pydicom authors. See LICENSE file for details.
 """Functions related to writing DICOM data."""
 
-from collections.abc import Sequence, MutableSequence, Iterable
+from collections.abc import Sequence, MutableSequence, Iterable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext, suppress
 from copy import deepcopy
 from io import BufferedIOBase
+import os
+import shutil
 from struct import pack
-from typing import BinaryIO, Any, cast
+from tempfile import TemporaryFile, mkstemp
+from typing import IO, BinaryIO, Any, cast
 from collections.abc import Callable
 import zlib
 
@@ -18,7 +22,13 @@ from pydicom.dataelem import (
 )
 from pydicom.dataset import Dataset, validate_file_meta, FileMetaDataset
 from pydicom.errors import BytesLengthException
-from pydicom.filebase import DicomFile, DicomBytesIO, DicomIO, WriteableBuffer
+from pydicom.filebase import (
+    DicomFile,
+    DicomFileLike,
+    DicomBytesIO,
+    DicomIO,
+    WriteableBuffer,
+)
 from pydicom.fileutil import (
     path_from_pathlike,
     PathType,
@@ -1131,6 +1141,95 @@ def _determine_encoding(
     return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
 
 
+def _make_sibling(path: str) -> str | None:
+    """Return the path to a new file that can replace the one at `path`.
+
+    Returns ``None`` if the file has other hard links, if the new file would have a
+    different owner or group, or if it can't be created. Extended attributes are only
+    kept on Linux.
+    """
+    info = os.stat(path)
+    if info.st_nlink > 1:
+        return None
+
+    try:
+        fd, sibling = mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    except OSError:
+        return None
+
+    new = os.fstat(fd)
+    os.close(fd)
+    if (new.st_uid, new.st_gid) == (info.st_uid, info.st_gid):
+        with suppress(OSError):
+            shutil.copystat(path, sibling)
+            return sibling
+
+    os.remove(sibling)
+
+    return None
+
+
+def _overwrite(path: str, src: IO[bytes]) -> None:
+    """Replace the content of the file at `path` with that of `src`."""
+    src.seek(0)
+    # Not "wb", the space already used by the file is needed to restore it
+    with open(path, "r+b") as dst:
+        shutil.copyfileobj(src, dst)
+        dst.truncate()
+
+
+@contextmanager
+def _open_target(path: str, overwrite: bool) -> Iterator[DicomIO]:
+    """Yield a file-like to encode to, and move its content to `path` on success.
+
+    An existing file is unchanged until the encoding is complete, because it may be
+    the source of deferred values.
+    """
+    sibling: str | None = None
+    incomplete: str | None
+    if overwrite and os.path.isfile(path):
+        path = os.path.realpath(path)
+        with open(path, "r+b"):
+            pass  # Raises if the file is read-only
+
+        sibling = _make_sibling(path)
+        if sibling is None:
+            with TemporaryFile() as new, TemporaryFile() as old:
+                yield DicomFileLike(new)
+                with open(path, "rb") as f:
+                    shutil.copyfileobj(f, old)
+
+                try:
+                    _overwrite(path, new)
+                except BaseException:
+                    _overwrite(path, old)
+                    raise
+
+            return
+
+        incomplete = sibling
+        fp = DicomFile(sibling, "wb")
+    else:
+        # For a broken symbolic link this is the file it points to, not the link
+        incomplete = None if os.path.exists(path) else os.path.realpath(path)
+        fp = DicomFile(path, "wb" if overwrite else "xb")
+
+    try:
+        try:
+            yield fp
+        finally:
+            fp.close()
+
+        if sibling:
+            os.replace(sibling, path)
+    except BaseException:
+        if incomplete:
+            with suppress(OSError):
+                os.remove(incomplete)
+
+        raise
+
+
 def dcmwrite(
     filename: PathType | BinaryIO | WriteableBuffer,
     dataset: Dataset,
@@ -1280,7 +1379,12 @@ def dcmwrite(
     overwrite : bool, optional
         If ``False`` and `filename` is a :class:`str` or PathLike, then raise a
         :class:`FileExistsError` if a file already exists with the given filename
-        (default ``True``).
+        (default ``True``). An existing file is only changed once `dataset` has been
+        encoded successfully. It's then replaced by the new file, unless it has other
+        hard links or can't be replaced without changing its owner or group, or a new
+        file can't be created in its directory. In those cases its content is
+        overwritten, which isn't atomic: the file may be left incomplete if the
+        process is stopped, or if both writing and restoring the original content fail.
 
     Raises
     ------
@@ -1420,32 +1524,28 @@ def dcmwrite(
         if "PixelData" in dataset:
             dataset["PixelData"].is_undefined_length = tsyntax.is_compressed
 
-    caller_owns_file = True
-    # Open file if not already a file object
+    target: AbstractContextManager[DicomIO]
     filename = path_from_pathlike(filename)
     if isinstance(filename, str):
         # A path-like to be written to
-        file_mode = "xb" if not overwrite else "wb"
-        fp: DicomIO = DicomFile(filename, file_mode)
-        # caller provided a file name; we own the file handle
-        caller_owns_file = False
+        target = _open_target(filename, overwrite)
     elif isinstance(filename, DicomIO):
         # A wrapped writeable buffer, don't wrap it again
-        fp = filename
+        target = nullcontext(filename)
     else:
         # Anything else
         try:
-            fp = DicomIO(filename)
+            target = nullcontext(DicomIO(filename))
         except AttributeError as exc:
             raise TypeError(
                 "dcmwrite: Expected a file path, file-like or writeable buffer, "
                 f"but got {type(filename).__name__}"
             ) from exc
 
-    # Set the encoding of the buffer/file-like
-    fp.is_implicit_VR, fp.is_little_endian = encoding
+    with target as fp:
+        # Set the encoding of the buffer/file-like
+        fp.is_implicit_VR, fp.is_little_endian = encoding
 
-    try:
         if preamble:
             # Write the 'DICM' prefix if and only if we write the preamble
             fp.write(preamble)
@@ -1474,10 +1574,6 @@ def dcmwrite(
         else:
             with dataset:  # catch exceptions
                 write_dataset(fp, dataset)
-
-    finally:
-        if not caller_owns_file:
-            fp.close()
 
 
 # Map each VR to a function which can write it

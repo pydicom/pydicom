@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 import pickle
 import platform
+import shutil
 
 from struct import unpack
 from tempfile import TemporaryFile
@@ -1909,6 +1910,200 @@ class TestDCMWrite:
 
             dcmwrite(p, ds, overwrite=True)
             assert dcmread(p).PatientName == patient_name
+
+
+class TestWriteExistingFile:
+    """Tests for writing to a path that already has a file."""
+
+    def setup_method(self):
+        self.src = Path(get_testdata_file("CT_small.dcm")).read_bytes()
+
+    def copy(self, tmp_path):
+        path = tmp_path / "ct.dcm"
+        path.write_bytes(self.src)
+        return path
+
+    @pytest.mark.parametrize("name", ["CT_small.dcm", "image_dfl.dcm"])
+    def test_failure_keeps_file(self, name, tmp_path):
+        """Test the file is unchanged if an element can't be written"""
+        path = tmp_path / name
+        path.write_bytes(Path(get_testdata_file(name)).read_bytes())
+        original = path.read_bytes()
+
+        ds = dcmread(path)
+        ds.add_new(0x00280106, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(path)
+
+        assert path.read_bytes() == original
+        assert [p.name for p in tmp_path.iterdir()] == [name]
+
+    def test_failure_new_file(self, tmp_path):
+        """Test an incomplete new file is removed"""
+        ds = dcmread(get_testdata_file("CT_small.dcm"))
+        ds.add_new(0x00280106, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(tmp_path / "new.dcm")
+
+        assert list(tmp_path.iterdir()) == []
+
+    def test_deferred(self, tmp_path):
+        """Test writing to the file that deferred values are read from"""
+        path = self.copy(tmp_path)
+        ds = dcmread(path, defer_size=1024)
+        ds.PatientName = "New"
+        ds.save_as(path)
+
+        # "CompressedSamples^CT1" uses 22 bytes and "New" uses 4
+        assert len(self.src) == 39206
+        assert path.stat().st_size == 39206 - 22 + 4
+        ds = dcmread(path)
+        assert ds.PatientName == "New"
+        assert ds.PixelData == dcmread(BytesIO(self.src)).PixelData
+
+    def test_deferred_failure(self, tmp_path):
+        """Test the file is unchanged with deferred values and an invalid value"""
+        path = self.copy(tmp_path)
+        ds = dcmread(path, defer_size=1024)
+        # Written after the deferred pixel data
+        ds.private_block(0x7FE1, "TEST", create=True).add_new(0x01, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(path)
+
+        assert path.read_bytes() == self.src
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX links and modes")
+    def test_links_and_mode(self, tmp_path):
+        """Test symbolic links, hard links and the file mode are kept"""
+        path = self.copy(tmp_path)
+        path.chmod(0o640)
+        symlink = tmp_path / "symlink.dcm"
+        symlink.symlink_to(path)
+
+        ds = dcmread(path)
+        ds.PatientName = "First"
+        ds.save_as(symlink)
+        assert symlink.is_symlink()
+        assert path.stat().st_mode & 0o777 == 0o640
+        assert dcmread(path).PatientName == "First"
+
+        hardlink = tmp_path / "hardlink.dcm"
+        os.link(path, hardlink)
+        ds.PatientName = "Second"
+        ds.save_as(path)
+        assert dcmread(hardlink).PatientName == "Second"
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX links")
+    def test_broken_symlink(self, tmp_path):
+        """Test a symbolic link to a missing file is kept if writing fails"""
+        symlink = tmp_path / "symlink.dcm"
+        symlink.symlink_to(tmp_path / "missing.dcm")
+        ds = dcmread(BytesIO(self.src))
+        with pytest.raises(FileExistsError):
+            ds.save_as(symlink, overwrite=False)
+
+        ds.add_new(0x00280106, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(symlink)
+
+        assert [p.name for p in tmp_path.iterdir()] == ["symlink.dcm"]
+        assert symlink.is_symlink()
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX groups")
+    def test_group(self, tmp_path):
+        """Test the file's group is kept"""
+        path = self.copy(tmp_path)
+        groups = set(os.getgroups()) - {path.stat().st_gid}
+        if not groups:
+            pytest.skip("The user only has one group")
+
+        group = min(groups)
+        os.chown(path, -1, group)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        ds.save_as(path)
+        assert dcmread(path).PatientName == "New"
+        assert path.stat().st_gid == group
+        assert [p.name for p in tmp_path.iterdir()] == ["ct.dcm"]
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX links")
+    def test_hardlink_copy_failure(self, tmp_path, monkeypatch):
+        """Test the content is restored if copying to a file with hard links fails"""
+        path = self.copy(tmp_path)
+        hardlink = tmp_path / "hardlink.dcm"
+        os.link(path, hardlink)
+        copyfileobj = shutil.copyfileobj
+        failed = []
+
+        def copy(src, dst):
+            if dst.name == str(path.resolve()) and not failed:
+                failed.append(True)
+                dst.write(src.read(1024))
+                raise OSError("No space left on device")
+
+            copyfileobj(src, dst)
+
+        monkeypatch.setattr("pydicom.filewriter.shutil.copyfileobj", copy)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        with pytest.raises(OSError, match="No space left"):
+            ds.save_as(path)
+
+        assert failed
+        assert path.read_bytes() == hardlink.read_bytes() == self.src
+
+    def test_copystat_failure(self, tmp_path, monkeypatch):
+        """Test no other file is left if the file's metadata can't be copied"""
+
+        def copystat(src, dst):
+            raise PermissionError("can't copy")
+
+        path = self.copy(tmp_path)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        monkeypatch.setattr("pydicom.filewriter.shutil.copystat", copystat)
+        ds.save_as(path)
+        assert dcmread(path).PatientName == "New"
+        assert [p.name for p in tmp_path.iterdir()] == ["ct.dcm"]
+
+    def test_cleanup_failure(self, tmp_path, monkeypatch):
+        """Test failing to remove the incomplete file doesn't hide the error"""
+
+        def remove(path):
+            raise PermissionError("can't remove")
+
+        path = self.copy(tmp_path)
+        ds = dcmread(path)
+        ds.add_new(0x00280106, "US", 70000)
+        monkeypatch.setattr("pydicom.filewriter.os.remove", remove)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(path)
+
+        assert path.read_bytes() == self.src
+
+    @pytest.mark.skipif(
+        platform.system() == "Windows" or getattr(os, "getuid", lambda: 0)() == 0,
+        reason="Permissions don't apply",
+    )
+    def test_permissions(self, tmp_path):
+        """Test a file in a read-only directory, and a read-only file"""
+        path = self.copy(tmp_path)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        tmp_path.chmod(0o555)
+        try:
+            ds.save_as(path)
+        finally:
+            tmp_path.chmod(0o755)
+
+        assert dcmread(path).PatientName == "New"
+
+        path.write_bytes(self.src)
+        path.chmod(0o444)
+        with pytest.raises(PermissionError):
+            ds.save_as(path)
+
+        assert path.read_bytes() == self.src
 
 
 class TestDCMWrite_EnforceFileFormat:
