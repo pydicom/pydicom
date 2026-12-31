@@ -1,7 +1,8 @@
 # Copyright 2008-2021 pydicom authors. See LICENSE file for details.
 """Functions related to writing DICOM data."""
 
-from collections.abc import Sequence, MutableSequence, Iterable
+from collections.abc import Sequence, MutableSequence, Iterable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from copy import deepcopy
 from io import BufferedIOBase
 from struct import pack
@@ -1131,6 +1132,16 @@ def _determine_encoding(
     return (tsyntax.is_implicit_VR, tsyntax.is_little_endian)
 
 
+@contextmanager
+def _open_target(path: str, overwrite: bool) -> Iterator[DicomIO]:
+    """Yield the opened file at `path` and close it afterwards."""
+    fp = DicomFile(path, "wb" if overwrite else "xb")
+    try:
+        yield fp
+    finally:
+        fp.close()
+
+
 def dcmwrite(
     filename: PathType | BinaryIO | WriteableBuffer,
     dataset: Dataset,
@@ -1420,32 +1431,28 @@ def dcmwrite(
         if "PixelData" in dataset:
             dataset["PixelData"].is_undefined_length = tsyntax.is_compressed
 
-    caller_owns_file = True
-    # Open file if not already a file object
+    target: AbstractContextManager[DicomIO]
     filename = path_from_pathlike(filename)
     if isinstance(filename, str):
         # A path-like to be written to
-        file_mode = "xb" if not overwrite else "wb"
-        fp: DicomIO = DicomFile(filename, file_mode)
-        # caller provided a file name; we own the file handle
-        caller_owns_file = False
+        target = _open_target(filename, overwrite)
     elif isinstance(filename, DicomIO):
         # A wrapped writeable buffer, don't wrap it again
-        fp = filename
+        target = nullcontext(filename)
     else:
         # Anything else
         try:
-            fp = DicomIO(filename)
+            target = nullcontext(DicomIO(filename))
         except AttributeError as exc:
             raise TypeError(
                 "dcmwrite: Expected a file path, file-like or writeable buffer, "
                 f"but got {type(filename).__name__}"
             ) from exc
 
-    # Set the encoding of the buffer/file-like
-    fp.is_implicit_VR, fp.is_little_endian = encoding
+    with target as fp:
+        # Set the encoding of the buffer/file-like
+        fp.is_implicit_VR, fp.is_little_endian = encoding
 
-    try:
         if preamble:
             # Write the 'DICM' prefix if and only if we write the preamble
             fp.write(preamble)
@@ -1474,10 +1481,6 @@ def dcmwrite(
         else:
             with dataset:  # catch exceptions
                 write_dataset(fp, dataset)
-
-    finally:
-        if not caller_owns_file:
-            fp.close()
 
 
 # Map each VR to a function which can write it
