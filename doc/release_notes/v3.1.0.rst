@@ -104,6 +104,9 @@ Fixes
 * Fixed :meth:`Dataset.to_json() <pydicom.dataset.Dataset.to_json>` adding an empty
   ``"Value"`` array for empty sequences, which should have no ``"Value"`` as per
   :dcm:`Part 18, Annex F.2.5 <part18/sect_F.2.5.html>`.
+* Fixed :func:`~pydicom.pixels.apply_windowing` inverting the output when
+  *Rescale Slope* is negative; ``ymin`` and ``ymax`` are now ordered as the
+  minimum and maximum output values required by PS3.3 C.11.2.1.3.1.
 
 
 Enhancements
