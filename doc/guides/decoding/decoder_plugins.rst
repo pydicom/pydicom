@@ -30,8 +30,8 @@ A decoding plugin must implement three objects within the same module:
 
       def is_available(uid: pydicom.uid.UID) -> bool:
 
-  Where `uid` is the *Transfer Syntax UID* for the corresponding decoder as
-  a :class:`~pydicom.uid.UID`. If the plugin supports the `uid` and has
+  Where ``uid`` is the *Transfer Syntax UID* for the corresponding decoder as
+  a :class:`~pydicom.uid.UID`. If the plugin supports the ``uid`` and has
   its dependencies met then it should return ``True``, otherwise it should
   return ``False``.
 
@@ -58,8 +58,8 @@ A decoding plugin must implement three objects within the same module:
 
   Where
 
-  * `src` is a single frame's worth of raw compressed data to be decoded.
-  * `runner` is a :class:`~pydicom.pixels.decoders.base.DecodeRunner` instance
+  * ``src`` is a single frame's worth of raw compressed data to be decoded.
+  * ``runner`` is a :class:`~pydicom.pixels.decoders.base.DecodeRunner` instance
     that manages the decoding process and has access to the decoding options,
     either directly through the class properties or indirectly with the
     :meth:`~pydicom.pixels.decoders.base.DecodeRunner.get_option` method.
@@ -85,7 +85,7 @@ A decoding plugin must implement three objects within the same module:
 
   And conditionally:
 
-  * ``bits_stored``: :class:`int` - required when `pixel_keyword` is ``"PixelData"``,
+  * ``bits_stored``: :class:`int` - required when ``pixel_keyword`` is ``"PixelData"``,
     the number of bits actually used by each pixel in `src`, e.g. 12-bit pixel data
     (range 0 to 4095) will be contained by 16-bits (range 0 to 65535).
   * ``pixel_representation``: :class:`int` - required when
@@ -130,9 +130,9 @@ Adding Plugins to a Decoder
 
 Additional plugins can be added to an existing decoder with the
 :meth:`~pydicom.pixels.decoders.base.Decoder.add_plugin` method, which takes the
-a unique :class:`str` `plugin_label`, and a :class:`tuple` of ``('the import
+a unique :class:`str` ``plugin_label``, and a :class:`tuple` of ``('the import
 path to the decoder function's module', 'decoder function name')``. For
-example, if you'd import your decoder function `my_decoder_func` with
+example, if you'd import your decoder function ``my_decoder_func`` with
 ``from my_package.decoders import my_decoder_func``, then you'd do the
 following:
 

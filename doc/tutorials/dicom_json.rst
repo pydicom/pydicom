@@ -54,7 +54,7 @@ Large binary data can be handled in two ways. It can be encoded
 :dcm:`inline<part18/sect_F.2.7.html>` as a base64-encoded string, or it can
 be accessed via a :dcm:`BulkDataURI<part18/sect_F.2.6.html>` provided in the
 JSON data, that provides the possibility to retrieve the data using the
-`DICOMweb WADO-RS <https://www.dicomstandard.org/dicomweb/retrieve-wado-rs-and-wado-uri/>`_
+`DICOMweb WADO-RS <https://dicom.nema.org/medical/dicom/current/output/html/part18.html>`_
 standard.
 
 If you don't provide additional arguments to the encoding functions, the

@@ -34,19 +34,19 @@ An encoding plugin must implement three objects within the same module:
 
   Where:
 
-  * `src` is the raw uncompressed data to be encoded as :class:`bytes`. When
-    the data in `src` represents multi-byte values (such as 16-bit pixels), then
-    `src` will use little-endian byte ordering by default. Support for big-endian
+  * ``src`` is the raw uncompressed data to be encoded as :class:`bytes`. When
+    the data in ``src`` represents multi-byte values (such as 16-bit pixels), then
+    ``src`` will use little-endian byte ordering by default. Support for big-endian
     byte ordering by the encoding function is completely optional.
 
-    The data in `src` will be sized as:
+    The data in ``src`` will be sized as:
 
     * 1 byte per sample for 0 < *Bits Stored* <= 8
     * 2 bytes per sample for 8 < *Bits Stored* <= 16
     * 4 bytes per sample for 16 < *Bits Stored* <= 32
     * 8 bytes per sample for 32 < *Bits Stored* <= 64
 
-  * `runner` is an :class:`~pydicom.pixels.encoders.base.EncodeRunner` instance
+  * ``runner`` is an :class:`~pydicom.pixels.encoders.base.EncodeRunner` instance
     that manages the encoding process and has access to the encoding options,
     either directly through the class properties or indirectly with the
     :meth:`~pydicom.pixels.encoders.base.EncodeRunner.get_option` method.
@@ -92,8 +92,8 @@ An encoding plugin must implement three objects within the same module:
 
       def is_available(uid: pydicom.uid.UID) -> bool:
 
-  Where `uid` is the *Transfer Syntax UID* for the corresponding encoder as
-  a :class:`~pydicom.uid.UID`. If the plugin supports the `uid` and has
+  Where ``uid`` is the *Transfer Syntax UID* for the corresponding encoder as
+  a :class:`~pydicom.uid.UID`. If the plugin supports the ``uid`` and has
   its dependencies met then it should return ``True``, otherwise it should
   return ``False``.
 
@@ -120,9 +120,9 @@ Adding Plugins to an Encoder
 
 Additional plugins can be added to an existing encoder with the
 :meth:`~pydicom.pixels.encoders.base.Encoder.add_plugin` method, which takes the
-a unique :class:`str` `plugin_label`, and a :class:`tuple` of ``('the import
+a unique :class:`str` ``plugin_label``, and a :class:`tuple` of ``('the import
 path to the encoder function's module', 'encoder function name')``. For
-example, if you'd import your encoder function `my_encoder_func` with
+example, if you'd import your encoder function ``my_encoder_func`` with
 ``from my_package.encoders import my_encoder_func``, then you'd do the
 following:
 

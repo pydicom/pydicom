@@ -107,7 +107,7 @@ In both cases this will compress the :class:`~pydicom.dataset.Dataset` in-place:
   be disabled by passing ``generate_instance_uid=False``.
 
 When using an :class:`~numpy.ndarray` the :attr:`~numpy.ndarray.shape`,
-:class:`~numpy.dtype` and contents of `arr` must match the corresponding
+:class:`~numpy.dtype` and contents of ``arr`` must match the corresponding
 :dcm:`Image Pixel<part03/sect_C.7.6.3.html>` module elements in the dataset,
 such as *Rows*, *Columns*, *Samples per Pixel*, etc. If they don't match you'll get an exception:
 
@@ -133,7 +133,7 @@ such as *Rows*, *Columns*, *Samples per Pixel*, etc. If they don't match you'll 
 
 When there are multiple plugins available for compressing the given transfer syntax
 a :ref:`specific encoding plugin<guide_encoding_plugins>` can be used by passing
-the plugin name via the `encoding_plugin` argument:
+the plugin name via the ``encoding_plugin`` argument:
 
 .. code-block:: python
 
@@ -184,9 +184,9 @@ uses signed integers. First up though, we'll use an example with unsigned pixel 
     0
     >>> ds.compress(JPEGLSNearLossless, jls_error=3)
 
-The `jls_error` parameter is used to control the loss in image quality, and is
+The ``jls_error`` parameter is used to control the loss in image quality, and is
 directly related to the JPEG-LS NEAR parameter, which is the absolute allowed error
-in (unsigned) pixel data values. A `jls_error` of ``3`` therefore means that all
+in (unsigned) pixel data values. A ``jls_error`` of ``3`` therefore means that all
 pixels will be within 3 intensity units of the original.
 
 In our second lossy JPEG-LS example we'll use a dataset with 16-bit signed integers,
@@ -290,15 +290,15 @@ the image quality is less intuitive.
     >>> ds = examples.ct
     >>> ds.compress(JPEG2000, j2k_cr=[5, 2])  # 2 quality layers
 
-With JPEG 2000 image quality is specified with either the `j2k_cr` or `j2k_psnr`
+With JPEG 2000 image quality is specified with either the ``j2k_cr`` or ``j2k_psnr``
 parameters:
 
-* `j2k_cr` is a ``list[float]`` of compression ratios to use for each quality layer
+* ``j2k_cr`` is a ``list[float]`` of compression ratios to use for each quality layer
   and is directly related to OpenJPEG's `-r compression ratio
   <https://github.com/uclouvain/openjpeg/wiki/DocJ2KCodec>`_ option. There must
   be at least one layer and the minimum allowable compression ratio is ``1``. When
   using multiple layers they should be ordered in decreasing value from left to right.
-* `j2k_psnr` is a ``list[float]`` of the peak signal-to-noise ratios (in dB) to use
+* ``j2k_psnr`` is a ``list[float]`` of the peak signal-to-noise ratios (in dB) to use
   for each quality layer and is directly related to OpenJPEG's `-q quality
   <https://github.com/uclouvain/openjpeg/wiki/DocJ2KCodec>`_ option.
   There must be at least one layer and when using multiple layers they should
@@ -396,7 +396,7 @@ This will decompress the :class:`~pydicom.dataset.Dataset` in-place:
 Dataset decompression uses the same backend as accessing compressed *Pixel Data*,
 so the same :doc:`customization options</guides/decoding/decoder_options>` of the decoding
 process apply. For example, to use a :doc:`specific plugin</guides/plugin_table>`
-you can pass its name via the `decoding_plugin` argument::
+you can pass its name via the ``decoding_plugin`` argument::
 
     >>> from pydicom import examples
     >>> ds = examples.jpeg2k

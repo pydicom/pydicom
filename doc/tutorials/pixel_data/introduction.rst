@@ -154,8 +154,8 @@ functions::
 
 This will convert the entire pixel data to an :class:`~numpy.ndarray` before using
 `matplotlib <https://matplotlib.org/>`_ to display it. If the dataset has multiple
-frames but you're only interested in a particular one, then you can use the `index` parameter
-to return it::
+frames but you're only interested in a particular one, then you can use the ``index``
+parameter to return it::
 
     from pydicom import examples
     from pydicom.pixels import pixel_array
@@ -173,7 +173,7 @@ to return it::
     assert arr.shape == (10, 10)
 
 :func:`~pydicom.pixels.iter_pixels` can be used to iterate through either all
-the available frames or those specified by the `indices` parameter::
+the available frames or those specified by the ``indices`` parameter::
 
     from pydicom import examples
     from pydicom.pixels import iter_pixels
@@ -258,7 +258,7 @@ you'll get an exception:
 
 While the resulting :class:`~numpy.ndarray` for lossless compression methods should
 be identical no matter which plugin is used, there may be slight differences for lossy
-compression methods. To ensure consistency you can use the `decoding_plugin` argument
+compression methods. To ensure consistency you can use the ``decoding_plugin`` argument
 to use the specified :doc:`decompression plugin</guides/plugin_table>`::
 
     from pydicom import examples
@@ -364,7 +364,7 @@ or :func:`~pydicom.pixels.iter_pixels` and you need access to the :dcm:`Image Pi
 <part03/sect_C.7.6.3.html>` elements to perform image processing operations on
 the array (such as :func:`rescale<pydicom.pixels.apply_rescale>` or
 :func:`windowing<pydicom.pixels.apply_windowing>`) you can access them by passing
-an empty :class:`~pydicom.dataset.Dataset` instance via the `ds_out` argument,
+an empty :class:`~pydicom.dataset.Dataset` instance via the ``ds_out`` argument,
 or alternatively by using :func:`~pydicom.filereader.dcmread` with
 ``stop_before_pixels=True``::
 

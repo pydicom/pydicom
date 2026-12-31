@@ -29,14 +29,15 @@ Download the documentation
 4. Install the cloned copy of *pydicom* and the dependencies requires for
    building the documentation (using ``-e`` for an editable install)::
 
-     pip install -e pydicom --group docs
+     cd pydicom
+     pip install -e . --group docs
 
 
 Build and preview the documentation
 ===================================
 
 *pydicom's* documentation consists of a series of `reStructuredText
-<https://thomas-cokelaer.info/tutorials/sphinx/rest_syntax.html>`_ (reST) files
+<https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html>`_ (reST) files
 located in the project's ``pydicom/doc`` directory which are converted to
 HTML using `Sphinx <http://www.sphinx-doc.org>`_ during our build process.
 To build the documentation locally, navigate to the ``doc`` directory and
@@ -142,8 +143,7 @@ markup::
   In a command window start a new **Python** session::
 
     $ python
-    Python 3.6.5 (default, Apr  1 2018, 05:46:30)
-    [GCC 7.3.0] on linux
+    Python 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] on linux
     Type "help", "copyright", "credits" or "license" for more information.
 
   .. note::

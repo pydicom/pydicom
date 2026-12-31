@@ -3,7 +3,7 @@ Introduction
 ============
 
 Starting in v2.2, *pydicom* offers a useful command-line interface (CLI) for
-exploring DICOM files, and access to the `codify` option for creating pydicom
+exploring DICOM files, and access to the ``codify`` option for creating pydicom
 Python code. Additional subcommands may be added over time.
 
 Example at the command line in a terminal window:
@@ -88,13 +88,13 @@ Installing the pydicom CLI
 --------------------------
 
 The ``pydicom`` command should automatically be available after you
-`pip install pydicom`.  It should not require any updates to the system
+``pip install pydicom``.  It should not require any updates to the system
 path or environment variables.
 
 If you are helping develop *pydicom* code, and are using git clones,
 you will have to ``pip install -e .`` from
-the `pydicom` repository root. This has to be repeated for any changes to
-`pyproject.toml` (e.g. to add a new subcommand).
+the ``pydicom`` repository root. This has to be repeated for any changes to
+``pyproject.toml`` (e.g. to add a new subcommand).
 
 If you are developing subcommands within your own package, you will need to
 reinstall your package similar to the above as you add entry points.
@@ -152,6 +152,6 @@ either "Dose" or "Sequence" in them:
 Using the "or Sequence" (```\|Sequence```) regular expression as above allows you
 to see any filtered results in relation to their parent Sequences.
 
-See the :ref:`cli_show` section for more examples of the `show`
+See the :ref:`cli_show` section for more examples of the ``show``
 command, its options, and the ability to show only data elements or sequences
 within the file.

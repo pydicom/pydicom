@@ -44,7 +44,7 @@ The *Waveform Data* element contains the raw bytes exactly as found in the
 file. To get the waveforms in a more useful form you can use the
 :attr:`Dataset.waveform_array()<pydicom.dataset.Dataset.waveform_array>` method
 to return a :class:`numpy.ndarray` with shape (samples, channels) for the multiplex
-group at `index` in the *Waveform Sequence*.
+group at ``index`` in the *Waveform Sequence*.
 
   >>> multiplex_1 = ds.waveform_array(0)
   >>> multiplex_1

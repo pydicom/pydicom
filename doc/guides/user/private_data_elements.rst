@@ -5,7 +5,7 @@ Private Data Elements
 
 .. currentmodule:: pydicom.dataset
 
-The DICOM standard allows DICOM dataset creators to use `private data elements`
+The DICOM standard allows DICOM dataset creators to use ``private data elements``
 to store information that is not defined by the DICOM standard itself.
 
 Private data elements are stored in a :class:`~pydicom.dataset.Dataset` just

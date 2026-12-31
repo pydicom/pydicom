@@ -59,7 +59,7 @@ pylibjpeg
 |                                | ``signal_to_noise_ratios`` | list[float] | The peak signal-to-noise      |
 |                                |                            |             | ratio for each quality layer  |
 +--------------------------------+----------------------------+-------------+-------------------------------+
-|:attr:`RLELosslessEncoder`      | ``'byteorder'``            | ``'<'``,    | The byte order of `src` may   |
+|:attr:`RLELosslessEncoder`      | ``'byteorder'``            | ``'<'``,    | The byte order of ``src`` may |
 |                                |                            | ``'>'``     | be little- or big-endian      |
 +--------------------------------+----------------------------+-------------+-------------------------------+
 

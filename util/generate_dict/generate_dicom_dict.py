@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# Encoding required to deal with 'micro' character
 
 """
 Create the _dicom_dict.py DICOM dictionary file from the Standard.
@@ -46,13 +45,12 @@ Based on Rickard Holmberg's docbook_to_dict2013.py.
 import argparse
 import itertools
 import os
-from pathlib import Path
-import xml.etree.ElementTree as ET
 import urllib.request as urllib2
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from pydicom import _version
 from pydicom.values import converters
-
 
 _PKG_DIRECTORY = Path(__file__).parent.parent.parent / "src" / "pydicom"
 PYDICOM_DICT_FILENAME = _PKG_DIRECTORY / "_dicom_dict.py"
@@ -113,8 +111,8 @@ def parse_header(header_row):
     for x in header_row.iter(f"{BR}th"):
         # If there is an emphasis tag under the para tag then its
         #   text is the column header
-        if x.find(f"{BR}para").find(f"{BR}emphasis") is not None:  # noqa
-            col_label = x.find(f"{BR}para").find(f"{BR}emphasis").text  # noqa
+        if x.find(f"{BR}para").find(f"{BR}emphasis") is not None:
+            col_label = x.find(f"{BR}para").find(f"{BR}emphasis").text
             field_names.append(col_label)
 
         # If there isn't an emphasis tag under the para tag then it
@@ -313,18 +311,20 @@ if __name__ == "__main__":
             if not attr["VM"]:
                 attr["VM"] = "1"
 
-        # some new tags don't have the retired entry (2019)
-        if "Retired" not in attr:
+        if (
+            # some new tags don't have the retired entry (2019)
+            "Retired" not in attr
+            # e.g. (0008,0102), (0014,0025), (0040,A170)
+            or attr["Retired"] in ["DICOS", "DICONDE", "See Note"]
+        ):
             attr["Retired"] = ""
-        # e.g. (0014,0023) and (0018,9445)
-        elif attr["Retired"] in ["RET", "RET - See Note"]:
+        elif (
+            # e.g. (0014,0023) and (0018,9445)
+            attr["Retired"] in ["RET", "RET - See Note"]
+            # since 2019 the year is added, e.g. RET (2007)
+            or attr["Retired"].startswith("RET (")
+        ):
             attr["Retired"] = "Retired"
-        # since 2019 the year is added, e.g. RET(2007)
-        elif attr["Retired"].startswith("RET ("):
-            attr["Retired"] = "Retired"
-        # e.g. (0008,0102), (0014,0025), (0040,A170)
-        elif attr["Retired"] in ["DICOS", "DICONDE", "See Note"]:
-            attr["Retired"] = ""
 
         # e.g. (0028,1200)
         attr["VM"] = attr["VM"].split(" or ")[0]

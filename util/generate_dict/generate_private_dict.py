@@ -1,13 +1,13 @@
+#!/usr/bin/env python
 """Update the _private_dict.py file using data from the GDCM private dict."""
 
-import xml.etree.ElementTree as ET
-from urllib.request import urlopen
-from pathlib import Path
-from collections import defaultdict
 import sys
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+from pathlib import Path
+from urllib.request import urlopen
 
 from pydicom.valuerep import VR
-
 
 GDCM_PRIVATE_DICT = (
     r"https://raw.githubusercontent.com/malaterre/GDCM/"

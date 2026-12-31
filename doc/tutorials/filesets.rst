@@ -191,7 +191,7 @@ searches the corresponding DICOMDIR records:
     ['77654033', '98890234']
 
 The search can be expanded to the File-set's managed instances by supplying
-the `load` parameter, at the cost of a longer search time due to having
+the ``load`` parameter, at the cost of a longer search time due to having
 to read and decode the corresponding files:
 
 .. code-block:: python
@@ -222,7 +222,7 @@ can then be read and decoded using :meth:`FileInstance.load()
     MONOCHROME2
     MONOCHROME2
 
-:func:`~pydicom.fileset.FileSet.find` also supports the use of the `load`
+:func:`~pydicom.fileset.FileSet.find` also supports the use of the ``load``
 parameter:
 
 .. code-block:: python

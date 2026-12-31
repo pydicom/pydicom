@@ -103,6 +103,13 @@ The quickest way to install NumPy and all the additional libraries is with:
 
             conda install -c conda-forge pydicom[pixeldata]
 
+The ``pixeldata`` extra doesn't include ``pylibjpeg-libjpeg``, which is licensed
+under the GPL v3. If that license is acceptable for your project, you can add the
+plugin with the ``gpl-license`` extra:
+
+.. code-block:: bash
+
+    pip install -U "pydicom[pixeldata,gpl-license]"
 
 Alternatively, you can install only the libraries you need. NumPy is always required,
 and can handle converting uncompressed pixel data to an ``ndarray`` without any other

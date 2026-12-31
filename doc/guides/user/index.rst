@@ -18,6 +18,7 @@ User Guide
 
    base_element
    private_data_elements
+   character_sets
    writing_files
 
 .. toctree::
