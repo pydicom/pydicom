@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 import pickle
 import platform
+import shutil
 
 from struct import unpack
 from tempfile import TemporaryFile
@@ -2023,6 +2024,46 @@ class TestWriteExistingFile:
         ds.save_as(path)
         assert dcmread(path).PatientName == "New"
         assert path.stat().st_gid == group
+        assert [p.name for p in tmp_path.iterdir()] == ["ct.dcm"]
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX links")
+    def test_hardlink_copy_failure(self, tmp_path, monkeypatch):
+        """Test the content is restored if copying to a file with hard links fails"""
+        path = self.copy(tmp_path)
+        hardlink = tmp_path / "hardlink.dcm"
+        os.link(path, hardlink)
+        copyfileobj = shutil.copyfileobj
+        failed = []
+
+        def copy(src, dst):
+            if dst.name == str(path.resolve()) and not failed:
+                failed.append(True)
+                dst.write(src.read(1024))
+                raise OSError("No space left on device")
+
+            copyfileobj(src, dst)
+
+        monkeypatch.setattr("pydicom.filewriter.shutil.copyfileobj", copy)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        with pytest.raises(OSError, match="No space left"):
+            ds.save_as(path)
+
+        assert failed
+        assert path.read_bytes() == hardlink.read_bytes() == self.src
+
+    def test_copystat_failure(self, tmp_path, monkeypatch):
+        """Test no other file is left if the file's metadata can't be copied"""
+
+        def copystat(src, dst):
+            raise PermissionError("can't copy")
+
+        path = self.copy(tmp_path)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        monkeypatch.setattr("pydicom.filewriter.shutil.copystat", copystat)
+        ds.save_as(path)
+        assert dcmread(path).PatientName == "New"
         assert [p.name for p in tmp_path.iterdir()] == ["ct.dcm"]
 
     def test_cleanup_failure(self, tmp_path, monkeypatch):
