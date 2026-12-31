@@ -2,7 +2,7 @@
 """Functions related to writing DICOM data."""
 
 from collections.abc import Sequence, MutableSequence, Iterable, Iterator
-from contextlib import AbstractContextManager, contextmanager, nullcontext
+from contextlib import AbstractContextManager, contextmanager, nullcontext, suppress
 from copy import deepcopy
 from io import BufferedIOBase
 import os
@@ -1144,13 +1144,12 @@ def _determine_encoding(
 def _make_sibling(path: str) -> str | None:
     """Return the path to a new file that can replace the one at `path`.
 
-    Returns ``None`` if a replacement would change more than the file's content, or
-    if it can't be created.
+    Returns ``None`` if the file has other hard links, if the new file would have a
+    different owner or group, or if it can't be created. Extended attributes are only
+    kept on Linux.
     """
     info = os.stat(path)
-    if info.st_nlink > 1 or (hasattr(os, "getuid") and info.st_uid != os.getuid()):
-        # The file's other hard links would keep the old content, or its owner
-        #   would change
+    if info.st_nlink > 1:
         return None
 
     try:
@@ -1158,8 +1157,13 @@ def _make_sibling(path: str) -> str | None:
     except OSError:
         return None
 
+    new = os.fstat(fd)
     os.close(fd)
-    shutil.copymode(path, sibling)
+    if (new.st_uid, new.st_gid) != (info.st_uid, info.st_gid):
+        os.remove(sibling)
+        return None
+
+    shutil.copystat(path, sibling)
 
     return sibling
 
@@ -1171,24 +1175,29 @@ def _open_target(path: str, overwrite: bool) -> Iterator[DicomIO]:
     An existing file is unchanged until the encoding is complete, because it may be
     the source of deferred values.
     """
+    sibling: str | None = None
+    incomplete: str | None
     if overwrite and os.path.isfile(path):
         path = os.path.realpath(path)
         with open(path, "r+b"):
             pass  # Raises if the file is read-only
 
-        incomplete = _make_sibling(path)
-        if incomplete is None:
+        sibling = _make_sibling(path)
+        if sibling is None:
             with TemporaryFile() as src:
                 yield DicomFileLike(src)
                 src.seek(0)
+                # The original is lost if this copy fails, such as with a full disk
                 with open(path, "wb") as dst:
                     shutil.copyfileobj(src, dst)
 
             return
 
-        fp = DicomFile(incomplete, "wb")
+        incomplete = sibling
+        fp = DicomFile(sibling, "wb")
     else:
-        incomplete = None if os.path.exists(path) else path
+        # For a broken symbolic link this is the file it points to, not the link
+        incomplete = None if os.path.exists(path) else os.path.realpath(path)
         fp = DicomFile(path, "wb" if overwrite else "xb")
 
     try:
@@ -1197,11 +1206,12 @@ def _open_target(path: str, overwrite: bool) -> Iterator[DicomIO]:
         finally:
             fp.close()
 
-        if incomplete and incomplete != path:
-            os.replace(incomplete, path)
+        if sibling:
+            os.replace(sibling, path)
     except BaseException:
         if incomplete:
-            os.remove(incomplete)
+            with suppress(OSError):
+                os.remove(incomplete)
 
         raise
 
