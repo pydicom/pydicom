@@ -9,7 +9,7 @@ import os
 import shutil
 from struct import pack
 from tempfile import TemporaryFile, mkstemp
-from typing import BinaryIO, Any, cast
+from typing import IO, BinaryIO, Any, cast
 from collections.abc import Callable
 import zlib
 
@@ -1159,13 +1159,23 @@ def _make_sibling(path: str) -> str | None:
 
     new = os.fstat(fd)
     os.close(fd)
-    if (new.st_uid, new.st_gid) != (info.st_uid, info.st_gid):
-        os.remove(sibling)
-        return None
+    if (new.st_uid, new.st_gid) == (info.st_uid, info.st_gid):
+        with suppress(OSError):
+            shutil.copystat(path, sibling)
+            return sibling
 
-    shutil.copystat(path, sibling)
+    os.remove(sibling)
 
-    return sibling
+    return None
+
+
+def _overwrite(path: str, src: IO[bytes]) -> None:
+    """Replace the content of the file at `path` with that of `src`."""
+    src.seek(0)
+    # Not "wb", the space already used by the file is needed to restore it
+    with open(path, "r+b") as dst:
+        shutil.copyfileobj(src, dst)
+        dst.truncate()
 
 
 @contextmanager
@@ -1184,12 +1194,16 @@ def _open_target(path: str, overwrite: bool) -> Iterator[DicomIO]:
 
         sibling = _make_sibling(path)
         if sibling is None:
-            with TemporaryFile() as src:
-                yield DicomFileLike(src)
-                src.seek(0)
-                # The original is lost if this copy fails, such as with a full disk
-                with open(path, "wb") as dst:
-                    shutil.copyfileobj(src, dst)
+            with TemporaryFile() as new, TemporaryFile() as old:
+                yield DicomFileLike(new)
+                with open(path, "rb") as f:
+                    shutil.copyfileobj(f, old)
+
+                try:
+                    _overwrite(path, new)
+                except BaseException:
+                    _overwrite(path, old)
+                    raise
 
             return
 
