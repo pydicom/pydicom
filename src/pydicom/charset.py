@@ -3,6 +3,7 @@
 
 import codecs
 import re
+from itertools import groupby
 from typing import (
     TYPE_CHECKING,
     cast,
@@ -509,6 +510,16 @@ def encode_string(value: str, encodings: Sequence[str]) -> bytes:
         is set to ``RAISE`` and `value` could not be encoded with the
         supplied encodings.
     """
+    # A control character such as a line break resets the encoding to the first
+    # one, so the text after it needs its own escape sequence.
+    # See PS3.5, 6.1.2.5.3.
+    if len(encodings) > 1 and any(ord(c) in TEXT_VR_DELIMS for c in value):
+        encoded = b""
+        for is_delim, chars in groupby(value, lambda c: ord(c) in TEXT_VR_DELIMS):
+            part = "".join(chars)
+            encoded += part.encode() if is_delim else encode_string(part, encodings)
+        return encoded
+
     for i, encoding in enumerate(encodings):
         try:
             encoded = _encode_string_impl(value, encoding)
