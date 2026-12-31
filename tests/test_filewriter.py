@@ -1992,6 +1992,54 @@ class TestWriteExistingFile:
         ds.save_as(path)
         assert dcmread(hardlink).PatientName == "Second"
 
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX links")
+    def test_broken_symlink(self, tmp_path):
+        """Test a symbolic link to a missing file is kept if writing fails"""
+        symlink = tmp_path / "symlink.dcm"
+        symlink.symlink_to(tmp_path / "missing.dcm")
+        ds = dcmread(BytesIO(self.src))
+        with pytest.raises(FileExistsError):
+            ds.save_as(symlink, overwrite=False)
+
+        ds.add_new(0x00280106, "US", 70000)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(symlink)
+
+        assert [p.name for p in tmp_path.iterdir()] == ["symlink.dcm"]
+        assert symlink.is_symlink()
+
+    @pytest.mark.skipif(platform.system() == "Windows", reason="POSIX groups")
+    def test_group(self, tmp_path):
+        """Test the file's group is kept"""
+        path = self.copy(tmp_path)
+        groups = set(os.getgroups()) - {path.stat().st_gid}
+        if not groups:
+            pytest.skip("The user only has one group")
+
+        group = min(groups)
+        os.chown(path, -1, group)
+        ds = dcmread(path)
+        ds.PatientName = "New"
+        ds.save_as(path)
+        assert dcmread(path).PatientName == "New"
+        assert path.stat().st_gid == group
+        assert [p.name for p in tmp_path.iterdir()] == ["ct.dcm"]
+
+    def test_cleanup_failure(self, tmp_path, monkeypatch):
+        """Test failing to remove the incomplete file doesn't hide the error"""
+
+        def remove(path):
+            raise PermissionError("can't remove")
+
+        path = self.copy(tmp_path)
+        ds = dcmread(path)
+        ds.add_new(0x00280106, "US", 70000)
+        monkeypatch.setattr("pydicom.filewriter.os.remove", remove)
+        with pytest.raises(OSError, match="65535"):
+            ds.save_as(path)
+
+        assert path.read_bytes() == self.src
+
     @pytest.mark.skipif(
         platform.system() == "Windows" or getattr(os, "getuid", lambda: 0)() == 0,
         reason="Permissions don't apply",
