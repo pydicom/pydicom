@@ -1380,7 +1380,11 @@ def dcmwrite(
         If ``False`` and `filename` is a :class:`str` or PathLike, then raise a
         :class:`FileExistsError` if a file already exists with the given filename
         (default ``True``). An existing file is only changed once `dataset` has been
-        encoded successfully.
+        encoded successfully. It's then replaced by the new file, unless it has other
+        hard links or can't be replaced without changing its owner or group, or a new
+        file can't be created in its directory. In those cases its content is
+        overwritten, which isn't atomic: the file may be left incomplete if the
+        process is stopped, or if both writing and restoring the original content fail.
 
     Raises
     ------
