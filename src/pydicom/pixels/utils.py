@@ -1402,22 +1402,31 @@ def pack_bits(arr: "np.ndarray | bytes | bytearray", pad: bool = True) -> bytes:
     if arr.size == 0:
         return b""
 
+    # Use the underlying data for ndarray subclasses, such as masked arrays
+    arr = np.asarray(arr)
+
     # Test array
-    if not np.array_equal(arr, arr.astype(bool)):
+    # For bool and integers, avoid creating temporary arrays as large as `arr`
+    if arr.dtype.kind == "b":
+        is_binary = True
+    elif arr.dtype.kind == "u":
+        is_binary = arr.max() <= 1
+    elif arr.dtype.kind == "i":
+        is_binary = arr.min() >= 0 and arr.max() <= 1
+    else:
+        is_binary = np.array_equal(arr, arr.astype(bool))
+
+    if not is_binary:
         raise ValueError(
             "Only binary arrays (containing ones or zeroes) can be packed."
         )
 
-    if arr.ndim > 1:
-        arr = arr.ravel()
+    # np.packbits() is much slower when the items are larger than 1 byte
+    if arr.itemsize > 1:
+        arr = arr.astype("u1")
 
-    # The array length must be a multiple of 8, pad the end
-    if arr.shape[0] % 8:
-        arr = np.append(arr, np.zeros(8 - arr.shape[0] % 8))
-
-    arr = np.packbits(arr.astype("u1"), bitorder="little")
-
-    packed: bytes = arr.tobytes()
+    # Flattens `arr` to 1D and zero pads the end to a multiple of 8 items
+    packed: bytes = np.packbits(arr, bitorder="little").tobytes()
     if pad:
         return packed + b"\x00" if len(packed) % 2 else packed
 

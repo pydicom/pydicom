@@ -147,6 +147,8 @@ Enhancements
 * Warn when multiples of the same element are found within a dataset or sequence item
   (:issue:`2420`).
 * Improved memory usage for :func:`~pydicom.pixels.apply_windowing` (:pr:`2315`)
+* Improved performance and memory usage for :func:`~pydicom.pixels.pack_bits` with
+  :class:`numpy.ndarray` input.
 * When parsing fails because a value's length doesn't match the VR determined from a data
   dictionary lookup, report that VR in the error message (previously ``None``) and suggest
   :meth:`~pydicom.dataset.Dataset.update_raw_element` (:issue:`2170`)
