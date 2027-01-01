@@ -140,6 +140,14 @@ class TestCode:
         assert c1 == c2
         assert c2 == c1
 
+    def test_equal_equivalent_coding_hash(self):
+        c1 = Code(self._value, self._scheme_designator, self._meaning)
+        c2 = Code("R-00317", "SRT", self._meaning)
+        assert c1 == c2
+        assert hash(c1) == hash(c2)
+        assert len({c1, c2}) == 1
+        assert {c1: "value"}[c2] == "value"
+
     def test_equal_not_in_snomed_mapping(self):
         c1 = Code(self._value, self._scheme_designator, self._meaning)
         c2 = Code("bla bal bla", "SRT", self._meaning)

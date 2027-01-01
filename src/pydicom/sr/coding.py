@@ -19,7 +19,13 @@ class Code(NamedTuple):
     scheme_version: str | None = None
 
     def __hash__(self) -> int:
-        return hash(self.scheme_designator + self.value)
+        value = self.value
+        scheme_designator = self.scheme_designator
+        if scheme_designator == "SRT" and value in snomed_mapping["SRT"]:
+            value = snomed_mapping["SRT"][value]
+            scheme_designator = "SCT"
+
+        return hash((scheme_designator, value, self.scheme_version))
 
     def __eq__(self, other: Any) -> bool:
         if self.scheme_designator == "SRT" and self.value in snomed_mapping["SRT"]:
