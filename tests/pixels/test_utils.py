@@ -1475,6 +1475,62 @@ class TestPackBits:
         assert output == pack_bits(bytearray(input), pad=False)
 
     @pytest.mark.skipif(not HAVE_NP, reason="Numpy is not available")
+    @pytest.mark.parametrize("dtype", ["?", "u1", "i1", "<u2", ">u2", "i8", "f4"])
+    @pytest.mark.parametrize(
+        "shape, output",
+        [
+            ((2, 2, 4), b"\x49\x92"),
+            ((3, 3, 3), b"\x49\x92\x24\x01"),
+        ],
+    )
+    def test_dtypes(self, dtype, shape, output):
+        """Test packing multi-frame data with different dtypes."""
+        arr = (np.arange(np.prod(shape)) % 3 == 0).reshape(shape).astype(dtype)
+        ref = arr.copy()
+        assert output == pack_bits(arr, pad=False)
+        # Input is unchanged
+        assert arr.dtype == ref.dtype
+        assert np.array_equal(arr, ref)
+
+    @pytest.mark.skipif(not HAVE_NP, reason="Numpy is not available")
+    @pytest.mark.parametrize(
+        "dtype, value",
+        [
+            ("u1", 2),
+            ("u1", 255),
+            ("i1", -1),
+            ("u2", 256),  # 0 if cast to u1
+            ("i8", -255),  # 1 if cast to u1
+            ("f4", 0.5),
+            ("f4", float("nan")),
+        ],
+    )
+    def test_non_binary_dtypes(self, dtype, value):
+        """Test non-binary input raises exception with different dtypes."""
+        arr = np.zeros((3, 3), dtype=dtype)
+        arr[-1, -1] = value
+        with pytest.raises(ValueError, match=r"Only binary arrays"):
+            pack_bits(arr)
+
+    @pytest.mark.skipif(not HAVE_NP, reason="Numpy is not available")
+    @pytest.mark.parametrize("dtype", ["?", "u1", "i8"])
+    def test_non_contiguous(self, dtype):
+        """Test non-contiguous input is packed in C order."""
+        arr = (np.arange(5 * 6 * 7) % 3 == 0).reshape(5, 6, 7).astype(dtype)
+        for view in (arr.T, arr[:, ::2, 1:], arr[::-1], np.asfortranarray(arr)):
+            assert pack_bits(view) == pack_bits(bytes(view.ravel().tolist()))
+
+    @pytest.mark.skipif(not HAVE_NP, reason="Numpy is not available")
+    def test_masked_array(self):
+        """Test the mask is ignored when packing a masked array."""
+        arr = np.ma.array([1, 0, 1], mask=True, dtype="u1")
+        assert b"\x05" == pack_bits(arr, pad=False)
+
+        arr = np.ma.array([1, 0, 2], mask=[0, 0, 1], dtype="u1")
+        with pytest.raises(ValueError, match=r"Only binary arrays"):
+            pack_bits(arr)
+
+    @pytest.mark.skipif(not HAVE_NP, reason="Numpy is not available")
     def test_functional(self):
         """Test against a real dataset."""
         ds = EXPL_1_1_3F.ds
