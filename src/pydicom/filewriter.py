@@ -202,8 +202,11 @@ def _correct_ambiguous_vr_element(
         # First value in LUT Descriptor is how many values in
         #   LUTData, if there's only one value then must be US
         # As per PS3.3 C.11.1.1.1
+        # If the value has been set as integers rather than as bytes then
+        #   it can only be written as US
         lut_descriptor = cast(Sequence[int], ds.LUTDescriptor)
-        if lut_descriptor and lut_descriptor[0] == 1:
+        has_int_value = isinstance(elem.value, int | MultiValue)
+        if (lut_descriptor and lut_descriptor[0] == 1) or has_int_value:
             elem.VR = VR.US
             if elem.VM == 0:
                 return elem
@@ -722,14 +725,19 @@ def write_data_element(
         and not is_undefined_length
         and value_length > 0xFFFF
     ):
-        # see PS 3.5, section 6.2.2 for handling of this case
-        warn_and_log(
-            f"The value for the data element {elem.tag} exceeds the "
-            f"size of 64 kByte and cannot be written in an explicit transfer "
-            f"syntax. The data element VR is changed from '{vr}' to 'UN' "
-            f"to allow saving the data."
-        )
-        vr = VR.UN
+        if vr == VR.US and elem.tag == 0x00283006:
+            # LUT Data may also be OW, which encodes the value the same way
+            #   as US but has a 4 byte length field (PS3.5 A.2)
+            vr = VR.OW
+        else:
+            # see PS 3.5, section 6.2.2 for handling of this case
+            warn_and_log(
+                f"The value for the data element {elem.tag} exceeds the "
+                f"size of 64 kByte and cannot be written in an explicit transfer "
+                f"syntax. The data element VR is changed from '{vr}' to 'UN' "
+                f"to allow saving the data."
+            )
+            vr = VR.UN
 
     # write the VR for explicit transfer syntax
     if not fp.is_implicit_VR:

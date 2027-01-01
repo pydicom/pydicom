@@ -11,7 +11,7 @@ from pathlib import Path
 import pickle
 import platform
 
-from struct import unpack
+from struct import pack, unpack
 from tempfile import TemporaryFile
 from typing import cast
 import zlib
@@ -1072,6 +1072,59 @@ class TestCorrectAmbiguousVR:
         assert ds.LUTData == 0
         assert ds[0x00283002].VR == "US"
         assert ds.LUTDescriptor == [1, 0]
+
+    @pytest.mark.parametrize("implicit_vr", [True, False])
+    def test_write_lut_data_as_int_values(self, implicit_vr):
+        """Test writing LUTData set as a list of int values."""
+        ds = Dataset()
+        ds.PixelRepresentation = 0
+        ds.ModalityLUTSequence = [Dataset()]
+        item = ds.ModalityLUTSequence[0]
+        item.LUTDescriptor = [4, 0, 16]
+        item.ModalityLUTType = "HU"
+        item.LUTData = [0, 100, 200, 65535]
+        assert item["LUTData"].VR == "US or OW"
+
+        fp = DicomBytesIO()
+        ds.save_as(fp, implicit_vr=implicit_vr)
+        assert item["LUTData"].VR == "US"
+        assert item.LUTData == [0, 100, 200, 65535]
+
+        fp.seek(0)
+        ds = dcmread(fp, force=True)
+        elem = ds.ModalityLUTSequence[0]["LUTData"]
+        if implicit_vr:
+            assert elem.VR == "OW"
+            assert elem.value == b"\x00\x00\x64\x00\xc8\x00\xff\xff"
+        else:
+            assert elem.VR == "US"
+            assert elem.value == [0, 100, 200, 65535]
+
+    @pytest.mark.parametrize("little_endian", [True, False])
+    @pytest.mark.parametrize("nr_entries", [32767, 32768, 65536])
+    def test_write_long_lut_data_as_int_values(self, little_endian, nr_entries):
+        """Test writing LUTData ints that are too long for US in explicit VR."""
+        ds = Dataset()
+        ds.PixelRepresentation = 0
+        ds.ModalityLUTSequence = [Dataset()]
+        item = ds.ModalityLUTSequence[0]
+        item.LUTDescriptor = [nr_entries % 65536, 0, 16]
+        item.ModalityLUTType = "HU"
+        item.LUTData = list(range(nr_entries))
+
+        fp = DicomBytesIO()
+        with assert_no_warning():
+            ds.save_as(fp, implicit_vr=False, little_endian=little_endian)
+
+        fp.seek(0)
+        elem = dcmread(fp, force=True).ModalityLUTSequence[0]["LUTData"]
+        if nr_entries == 32767:
+            assert elem.VR == "US"
+            assert elem.value == list(range(nr_entries))
+        else:
+            assert elem.VR == "OW"
+            fmt = f"{'<' if little_endian else '>'}{nr_entries}H"
+            assert elem.value == pack(fmt, *range(nr_entries))
 
     def dataset_with_modality_lut_sequence(self, pixel_repr):
         ds = Dataset()
