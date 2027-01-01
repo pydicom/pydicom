@@ -133,3 +133,13 @@ We are all volunteers working on *pydicom* in our free time. As our
 resources are limited, we very much value your contributions, be it bug fixes, new
 core features, or documentation improvements. For more information, please
 read our [contribution guide](https://github.com/pydicom/pydicom/blob/main/CONTRIBUTING.md).
+
+## Citation
+
+If you use *pydicom* in your research, please cite it using the
+metadata in [`CITATION.cff`](CITATION.cff) (also available via the
+"Cite this repository" button on GitHub), or the Zenodo concept DOI
+[10.5281/zenodo.1291985](https://doi.org/10.5281/zenodo.1291985),
+which always resolves to the latest archived release. See also
+"How do I cite pydicom?" in the
+[FAQ](https://github.com/pydicom/pydicom/blob/main/doc/faq.rst).
