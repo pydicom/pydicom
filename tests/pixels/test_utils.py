@@ -1630,6 +1630,11 @@ class TestConcatenatePackedFrames:
 class TestExpandYBR422:
     """Tests for expand_ybr422()."""
 
+    @pytest.mark.parametrize("src_type", [bytes, bytearray, memoryview])
+    def test_byte_sequence(self, src_type):
+        src = src_type(b"\x01\x02\x03\x04")
+        assert expand_ybr422(src, 8) == b"\x01\x03\x04\x02\x03\x04"
+
     def test_8bit(self):
         """Test 8-bit expansion."""
         ds = EXPL_8_3_1F_YBR422.ds
