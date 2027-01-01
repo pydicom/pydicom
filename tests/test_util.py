@@ -3,7 +3,6 @@
 
 import copy
 from contextlib import contextmanager
-import gc
 from io import BytesIO
 import os
 
@@ -349,13 +348,19 @@ class TestCodify:
         assert exc.value.code.startswith(f"error: can't open '{outfile}'")
         assert not outfile.parent.exists()
 
-    def test_code_file_outfile_no_warnings(self, tmp_path, recwarn):
-        """Test writing to an output file doesn't leave it open or use FileType"""
-        outfile = tmp_path / "out.py"
-        codify_main(100, [get_testdata_file("rtplan.dcm"), os.fspath(outfile)])
-        gc.collect()
-        messages = [str(w.message) for w in recwarn]
-        assert not [m for m in messages if outfile.name in m or "FileType" in m]
+    def test_code_file_outfile_closed(self, tmp_path, monkeypatch):
+        """Test the output file is closed after writing to it"""
+        opened = []
+
+        def spy_open(*args, **kwargs):
+            opened.append(open(*args, **kwargs))
+            return opened[-1]
+
+        monkeypatch.setattr("pydicom.util.codify.open", spy_open, raising=False)
+        outfile = os.fspath(tmp_path / "out.py")
+        codify_main(100, [get_testdata_file("rtplan.dcm"), outfile])
+        assert [f.name for f in opened] == [outfile]
+        assert opened[0].closed
 
 
 class TestDump:
