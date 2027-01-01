@@ -143,9 +143,7 @@ def _decode_frame(src: bytes, runner: DecodeRunner) -> bytes:
         # Bit shift to undo the upscaling of N-bit to 8- or 16-bit
         np.right_shift(arr, bit_shift, out=arr)
 
-    # pillow returns YBR_ICT and YBR_RCT as RGB
-    if runner.photometric_interpretation in (PI.YBR_ICT, PI.YBR_RCT):
-        runner.set_frame_option(runner.index, "photometric_interpretation", PI.RGB)
+    runner._set_j2k_rgb(src)
 
     # Signal that single-bit data is represented in unpacked form
     if runner.bits_allocated == 1:

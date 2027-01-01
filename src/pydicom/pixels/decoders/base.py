@@ -458,6 +458,25 @@ class DecodeRunner(RunnerBase):
         elif self.transfer_syntax in JPEGLSTransferSyntaxes:
             self.set_option("apply_jls_sign_correction", True)
 
+    def _set_j2k_rgb(self, src: bytes) -> None:
+        """Set the frame interpretation for Pillow and pylibjpeg-openjpeg."""
+        pi = self.photometric_interpretation
+        if pi in (PI.YBR_FULL, PI.YBR_FULL_422):
+            # Both plugins convert subsampled YCbCr to RGB. Check the three
+            # (XRsiz, YRsiz) pairs in SIZ, since the PI alone is insufficient.
+            if (
+                not src.startswith(b"\xff\x4f\xff\x51")
+                or src[40:42] != b"\x00\x03"
+                or src[43:45] != b"\x01\x01"
+                or src[46:48] not in (b"\x02\x01", b"\x02\x02")
+                or src[49:51] != src[46:48]
+            ):
+                return
+        elif pi not in (PI.YBR_ICT, PI.YBR_RCT):
+            return
+
+        self.set_frame_option(self.index, "photometric_interpretation", PI.RGB)
+
     def _conform_jpg_colorspace(self, info: dict[str, Any], index: int) -> None:
         """Conform the photometric interpretation to the JPEG/JPEG-LS codestream.
 

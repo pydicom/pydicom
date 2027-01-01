@@ -2596,3 +2596,51 @@ class TestProcessColorSpace:
         assert runner._frame_meta[0]["photometric_interpretation"] == "YBR_FULL"
         assert runner._frame_meta[1]["photometric_interpretation"] == "RGB"
         assert np.array_equal(out, convert_color_space(arr, "YBR_FULL", "RGB"))
+
+
+@pytest.mark.skipif(not HAVE_NP, reason="NumPy required")
+@pytest.mark.parametrize("plugin", ["pillow", "pylibjpeg"])
+@pytest.mark.parametrize("pi", ["YBR_FULL", "YBR_FULL_422"])
+@pytest.mark.parametrize("dx, dy", [(1, 1), (2, 1), (2, 2)])
+def test_j2k_subsampled_color(plugin, pi, dx, dy):
+    """Only subsampled YBR has already been converted to RGB by the plugin."""
+    decoder = get_decoder(JPEG2000)
+    if plugin not in decoder.available_plugins:
+        pytest.skip(f"{plugin} unavailable")
+
+    image = pytest.importorskip("PIL.Image")
+    if not pytest.importorskip("PIL.features").check_codec("jpg_2000"):
+        pytest.skip("Pillow JPEG 2000 encoder unavailable")
+
+    # With no component transform, neutral chroma produces empty code-blocks.
+    # Change only the Cb and Cr sampling factors in the SIZ marker.
+    stream = BytesIO()
+    image.new("RGB", (8, 8), (50, 128, 128)).save(
+        stream, "JPEG2000", no_jp2=True, num_resolutions=1, mct=0
+    )
+    frame = bytearray(stream.getvalue())
+    frame[46:48] = frame[49:51] = bytes([dx, dy])
+    src = encapsulate([bytes(frame)])
+    opts = {
+        "rows": 8,
+        "columns": 8,
+        "bits_allocated": 8,
+        "bits_stored": 8,
+        "samples_per_pixel": 3,
+        "pixel_representation": 0,
+        "photometric_interpretation": pi,
+        "planar_configuration": 0,
+        "number_of_frames": 1,
+        "decoding_plugin": plugin,
+    }
+    arr, meta = decoder.as_array(src, **opts)
+    assert np.all(arr == 50)
+    assert meta["photometric_interpretation"] == "RGB"
+
+    arr, meta = decoder.as_array(src, as_rgb=False, **opts)
+    if dx == 2:
+        assert np.all(arr == 50)
+        assert meta["photometric_interpretation"] == "RGB"
+    else:
+        assert np.all(arr == [50, 128, 128])
+        assert meta["photometric_interpretation"] == pi
