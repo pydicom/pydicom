@@ -338,7 +338,7 @@ class TestCodify:
         assert "Writing code to file" not in out
         assert list(tmp_path.iterdir()) == []
 
-    def test_code_file_bad_outfile(self, tmp_path):
+    def test_code_file_bad_outfile(self, tmp_path, capsys):
         """Test utils.codify.code_file with an output file that can't be opened"""
         outfile = tmp_path / "missing" / "out.py"
         with pytest.raises(SystemExit) as exc:
@@ -347,6 +347,9 @@ class TestCodify:
         assert isinstance(exc.value.code, str)
         assert exc.value.code.startswith(f"error: can't open '{outfile}'")
         assert not outfile.parent.exists()
+        # The message is printed before trying to write
+        out, err = capsys.readouterr()
+        assert f"Writing code to file '{outfile}'" in out
 
     def test_code_file_outfile_closed(self, tmp_path, monkeypatch):
         """Test the output file is closed after writing to it"""

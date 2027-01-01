@@ -506,6 +506,7 @@ def do_codify(args: argparse.Namespace) -> None:
         sys.stdout.write(code_str)
         return
 
+    print(f"Writing code to file '{args.outfile}'")
     try:
         f = open(args.outfile, "w", encoding="utf-8")
     except OSError as e:
@@ -513,8 +514,6 @@ def do_codify(args: argparse.Namespace) -> None:
 
     with f:
         f.write(code_str)
-
-    print(f"Writing code to file '{args.outfile}'")
 
 
 def main(default_exclude_size: int, args: list[str] | None = None) -> None:
