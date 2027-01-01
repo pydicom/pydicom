@@ -106,6 +106,9 @@ Fixes
   :dcm:`Part 18, Annex F.2.5 <part18/sect_F.2.5.html>`.
 * Fixed swapped ``"FALL"`` and ``"WINTER"`` well-known palette UIDs in
   :func:`~pydicom.pixels.processing.apply_color_lut` (:pr:`2467`).
+* Fixed :func:`~pydicom.pixels.utils.get_j2k_parameters` hanging on JP2 boxes with
+  length ``0`` and added support for 64-bit extended box lengths (``XLBox``) per
+  ISO/IEC 15444-1 Annex I.4.
 
 
 Enhancements
