@@ -5,7 +5,7 @@ from typing import Any
 
 
 class InvalidDicomError(Exception):
-    """Exception that is raised when the the file does not appear to be DICOM.
+    """Exception that is raised when the file does not appear to be DICOM.
 
     Usually raised when the "DICM" prefix is not present at position 128 in
     the file.
