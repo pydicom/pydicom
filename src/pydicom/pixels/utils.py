@@ -936,14 +936,36 @@ def get_j2k_parameters(codestream: bytes) -> dict[str, Any]:
         total_length = len(codestream)
         offset = 12
         # Iterate through the boxes, looking for the jp2c box
-        while offset < total_length:
+        # See ISO/IEC 15444-1, Annex I.4 for box length (LBox/XLBox) rules
+        while offset + 8 <= total_length:
             length = int.from_bytes(codestream[offset : offset + 4], byteorder="big")
-            if codestream[offset + 4 : offset + 8] == b"\x6a\x70\x32\x63":
+            box_type = codestream[offset + 4 : offset + 8]
+            header_length = 8
+            if length == 1:
+                if offset + 16 > total_length:
+                    return {}
+
+                length = int.from_bytes(
+                    codestream[offset + 8 : offset + 16], byteorder="big"
+                )
+                if length < 16:
+                    return {}
+
+                header_length = 16
+            elif 2 <= length < 8:
+                return {}
+
+            if box_type == b"\x6a\x70\x32\x63":
                 # The offset to the start of the J2K codestream
-                offset += 8
+                offset += header_length
                 break
 
+            if length == 0:
+                return {}
+
             offset += length
+        else:
+            return {}
 
     try:
         # First 2 bytes must be the SOC marker - if not then wrong format

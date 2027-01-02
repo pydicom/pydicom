@@ -1235,6 +1235,63 @@ class TestGetJ2KParameters:
         assert info["is_signed"] is False
         assert info["jp2"] is True
 
+    def test_jp2_box_lengths(self):
+        """Test valid JP2 LBox == 0 (EOF jp2c) and LBox == 1 (64-bit XLBox)."""
+        frame = get_frame(J2KR_08_08_3_0_1F_YBR_RCT.ds.PixelData, 0)
+        jp2_sig = frame[:12]
+        jp2c_idx = frame.index(b"jp2c")
+        codestream = frame[jp2c_idx + 4 :]
+
+        # LBox == 0 on jp2c (extends to EOF per ISO/IEC 15444-1 Annex I.4)
+        eof_jp2 = jp2_sig + pack(">I4s", 0, b"jp2c") + codestream
+        assert get_j2k_parameters(eof_jp2) == {
+            "jp2": True,
+            "precision": 8,
+            "is_signed": False,
+        }
+
+        # LBox == 1 (XLBox) on a preceding box and on the jp2c box itself
+        xl_uuid = pack(">I4sQ", 1, b"uuid", 24) + b"\x00" * 8
+        xl_jp2c = pack(">I4sQ", 1, b"jp2c", 16 + len(codestream)) + codestream
+        assert get_j2k_parameters(jp2_sig + xl_uuid + xl_jp2c) == {
+            "jp2": True,
+            "precision": 8,
+            "is_signed": False,
+        }
+
+    @pytest.mark.parametrize(
+        "tail",
+        [
+            # LBox == 0 on non-jp2c box (previously caused an infinite loop)
+            pack(">I4s", 0, b"ftyp") + b"\x00" * 16,
+            # Truncated trailing box header (< 8 bytes)
+            b"\x00",
+            b"\x00\x00\x00\x00",
+            # Invalid 2 <= LBox < 8 on non-jp2c and jp2c boxes
+            pack(">I4s", 4, b"ftyp") + b"\x00" * 16,
+            pack(">I4s", 7, b"jp2c") + b"\xff\x4f\xff\x51" + b"\x00" * 40,
+            # Truncated XLBox header (< 16 bytes)
+            pack(">I4s", 1, b"uuid") + b"\x00" * 4,
+            pack(">I4s", 1, b"jp2c") + b"\x00" * 4,
+            # Invalid XLBox < 16 (including XLBox == 0)
+            pack(">I4sQ", 1, b"uuid", 0) + b"\x00" * 16,
+            pack(">I4sQ", 1, b"uuid", 15) + b"\x00" * 16,
+            pack(">I4sQ", 1, b"jp2c", 0) + b"\xff\x4f\xff\x51" + b"\x00" * 40,
+            pack(">I4sQ", 1, b"jp2c", 15) + b"\xff\x4f\xff\x51" + b"\x00" * 40,
+            # Valid JP2 boxes with no jp2c box and oversized box past EOF
+            pack(">I4s", 12, b"free") + b"\x00" * 4,
+            pack(">I4s", 0xFFFFFFFF, b"free"),
+        ],
+    )
+    def test_jp2_invalid_box_lengths(self, tail):
+        """Test malformed or non-jp2c EOF boxes return {} without hanging."""
+        jp2_sig = b"\x00\x00\x00\x0c\x6a\x50\x20\x20\x0d\x0a\x87\x0a"
+        assert get_j2k_parameters(jp2_sig + tail) == {}
+
+    def test_jp2_truncated_signature(self):
+        """Test a JP2 signature shorter than 12 bytes returns {}."""
+        assert get_j2k_parameters(b"\x00\x00\x00\x0c\x6a\x50\x20\x20") == {}
+
 
 class TestGetNrFrames:
     """Tests for get_nr_frames()."""
